@@ -34,6 +34,7 @@ button:hover{opacity:.88}
 .status{display:inline-block;padding:6px 12px;border-radius:20px;background:#fef3c7;color:#92400e;font-size:12px;font-weight:bold}
 .status.Approved{background:#dcfce7;color:#166534}
 .status.Rejected{background:#fee2e2;color:#991b1b}
+.status.Pending{background:#fef3c7;color:#92400e}
 table{width:100%;border-collapse:collapse;min-width:650px}
 th,td{text-align:left;padding:14px;border-bottom:1px solid #e9eef5;font-size:14px}
 th{background:#f5f8fd;color:#475569}
@@ -49,6 +50,11 @@ td{color:#526078}
 .section.active{display:block}
 .logout{margin-top:30px}
 .note{font-size:13px;color:#8190a5;margin-top:12px}
+.request-card{background:white;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin-top:16px}
+.request-card h3{margin-bottom:14px;color:#14264d}
+.request-card p{margin:9px 0;color:#526078;font-size:14px;overflow-wrap:anywhere}
+.request-card p strong{color:#334155}
+.request-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 @media(max-width:750px){
 .sidebar{position:relative;width:100%;height:auto}
 .main{margin-left:0;padding:18px}
@@ -134,22 +140,10 @@ td{color:#526078}
         <div class="panel">
             <h2>👤 Broker Overview</h2>
             <div class="profile-grid">
-                <div class="info">
-                    <small>Broker Name</small>
-                    <strong id="dashName">Loading...</strong>
-                </div>
-                <div class="info">
-                    <small>Email Address</small>
-                    <strong id="dashEmail">Loading...</strong>
-                </div>
-                <div class="info">
-                    <small>Phone Number</small>
-                    <strong id="dashPhone">Loading...</strong>
-                </div>
-                <div class="info">
-                    <small>Approval Status</small>
-                    <strong id="dashStatus">Loading...</strong>
-                </div>
+                <div class="info"><small>Broker Name</small><strong id="dashName">Loading...</strong></div>
+                <div class="info"><small>Email Address</small><strong id="dashEmail">Loading...</strong></div>
+                <div class="info"><small>Phone Number</small><strong id="dashPhone">Loading...</strong></div>
+                <div class="info"><small>Approval Status</small><strong id="dashStatus">Loading...</strong></div>
             </div>
         </div>
 
@@ -163,10 +157,8 @@ td{color:#526078}
     <!-- PROFILE -->
 
     <section id="profile" class="section">
-
         <div class="panel">
             <h2>👤 My Broker Profile</h2>
-
             <div class="profile-grid">
                 <div class="info"><small>Full Name</small><strong id="profileName">--</strong></div>
                 <div class="info"><small>Email</small><strong id="profileEmail">--</strong></div>
@@ -176,7 +168,6 @@ td{color:#526078}
                 <div class="info"><small>Approval Status</small><strong id="profileStatus">--</strong></div>
             </div>
         </div>
-
     </section>
 
     <!-- PROPERTIES -->
@@ -189,14 +180,16 @@ td{color:#526078}
         </div>
     </section>
 
-    <!-- REQUESTS -->
+    <!-- RENTAL REQUESTS -->
 
     <section id="requests" class="section">
         <div class="panel">
             <h2>📩 Rental Requests</h2>
             <h3 id="requestCount">Total Requests: 0</h3>
-            <p class="note">This count comes from your broker rental application records.</p>
-            <div class="empty">Detailed request information will be connected when the Rental Application API provides broker-specific records.</div>
+            <p class="note">Rental applications assigned to your broker profile.</p>
+            <div id="rentalRequestsList">
+                <div class="empty">Loading rental requests...</div>
+            </div>
         </div>
     </section>
 
@@ -242,6 +235,7 @@ td{color:#526078}
 const API = "https://property-system-t0ul.onrender.com/api";
 
 let dashboardData = null;
+let rentalRequests = [];
 
 function getToken(){
     return localStorage.getItem("token");
@@ -287,6 +281,10 @@ function showSection(id,link){
     };
 
     document.getElementById("pageTitle").textContent=titles[id]||"Broker Dashboard";
+
+    if(id==="requests"){
+        loadRentalRequests();
+    }
 }
 
 async function apiRequest(url,options={}){
@@ -312,7 +310,11 @@ async function apiRequest(url,options={}){
     return data;
 }
 
+
+// ================= LOAD BROKER DASHBOARD =================
+
 async function loadDashboard(){
+
     if(!getToken()){
         showMessage("Please login first.",true);
         setTimeout(()=>window.location.href="login.html",1500);
@@ -371,6 +373,9 @@ async function loadDashboard(){
 
         showMessage("Broker dashboard loaded successfully.");
 
+        // Load this broker's own rental requests
+        await loadRentalRequests();
+
     }catch(error){
 
         if(error.status===404){
@@ -389,11 +394,109 @@ async function loadDashboard(){
     }
 }
 
+
+// ================= LOAD BROKER RENTAL REQUESTS =================
+
+async function loadRentalRequests(){
+
+    const container=document.getElementById("rentalRequestsList");
+
+    if(!container) return;
+
+    container.innerHTML='<div class="empty">Loading rental requests...</div>';
+
+    try{
+
+        const data=await apiRequest("/rental-applications/broker");
+
+        rentalRequests=data.applications||[];
+
+        document.getElementById("requestCount").textContent=
+            "Total Requests: "+(data.count??rentalRequests.length);
+
+        container.innerHTML="";
+
+        if(rentalRequests.length===0){
+            container.innerHTML=
+                '<div class="empty">No rental requests found yet.</div>';
+            return;
+        }
+
+        rentalRequests.forEach(app=>{
+
+            const tenant=app.tenant||{};
+            const property=app.property||{};
+            const landlord=app.landlord||{};
+
+            const card=document.createElement("div");
+            card.className="request-card";
+
+            const heading=document.createElement("div");
+            heading.className="request-top";
+
+            const tenantHeading=document.createElement("h3");
+            tenantHeading.textContent=tenant.name||"Unknown Tenant";
+
+            const status=document.createElement("span");
+            status.className="status "+(app.status||"Pending");
+            status.textContent=app.status||"Pending";
+
+            heading.appendChild(tenantHeading);
+            heading.appendChild(status);
+            card.appendChild(heading);
+
+            const details=[
+                ["Tenant Email",tenant.email||"N/A"],
+                ["Property",property.title||"Unknown Property"],
+                ["Address",property.address||"N/A"],
+                ["Monthly Rent",money(property.rent)],
+                ["Property Type",property.propertyType||"N/A"],
+                ["Landlord",landlord.name||"N/A"],
+                ["Landlord Email",landlord.email||"N/A"],
+                ["Application Date",app.createdAt
+                    ?new Date(app.createdAt).toLocaleDateString()
+                    :"N/A"],
+                ["Tenant Message",app.message||"No message"]
+            ];
+
+            details.forEach(([label,value])=>{
+                const paragraph=document.createElement("p");
+                const strong=document.createElement("strong");
+
+                strong.textContent=label+": ";
+                paragraph.appendChild(strong);
+                paragraph.appendChild(document.createTextNode(value));
+
+                card.appendChild(paragraph);
+            });
+
+            container.appendChild(card);
+        });
+
+    }catch(error){
+
+        console.error("Rental Requests Error:",error);
+
+        container.innerHTML="";
+
+        const errorBox=document.createElement("div");
+        errorBox.className="empty";
+        errorBox.textContent="Failed to load rental requests: "+error.message;
+
+        container.appendChild(errorBox);
+    }
+}
+
+
+// ================= COMMISSION TABLE =================
+
 function renderCommissions(records){
+
     const container=document.getElementById("commissionTable");
 
     if(!records.length){
-        container.innerHTML='<div class="empty">No commission records available yet.</div>';
+        container.innerHTML=
+            '<div class="empty">No commission records available yet.</div>';
         return;
     }
 
@@ -406,21 +509,28 @@ function renderCommissions(records){
                 <th>Commission</th>
                 <th>Date</th>
             </tr>
-        </thead><tbody>`;
+        </thead>
+        <tbody>`;
 
     records.forEach(record=>{
+
         const property=record.property||{};
         const tenant=record.tenant||{};
         const lease=record.lease||{};
 
-        const amount=record.amount??record.commissionAmount??record.totalAmount??0;
+        const amount=
+            record.amount??
+            record.commissionAmount??
+            record.totalAmount??0;
 
         html+=`<tr>
             <td>${escapeHTML(property.title||"Property")}</td>
             <td>${escapeHTML(tenant.name||"Not available")}</td>
-            <td>${money(lease.monthlyRent)}</td>
+            <td>${money(lease.monthlyRent??record.monthlyRent)}</td>
             <td>${money(amount)}</td>
-            <td>${record.commissionDate?new Date(record.commissionDate).toLocaleDateString():"--"}</td>
+            <td>${record.commissionDate
+                ?new Date(record.commissionDate).toLocaleDateString()
+                :"--"}</td>
         </tr>`;
     });
 
@@ -428,7 +538,11 @@ function renderCommissions(records){
     container.innerHTML=html;
 }
 
+
+// ================= RECENT COMMISSIONS =================
+
 function renderRecentCommissions(records){
+
     const container=document.getElementById("recentCommissions");
 
     if(!records.length){
@@ -439,17 +553,27 @@ function renderRecentCommissions(records){
     const recent=records.slice(0,5);
 
     container.innerHTML=recent.map(record=>{
+
         const property=record.property||{};
-        const amount=record.amount??record.commissionAmount??record.totalAmount??0;
+
+        const amount=
+            record.amount??
+            record.commissionAmount??
+            record.totalAmount??0;
 
         return `<div class="info" style="margin-bottom:10px">
             <strong>${escapeHTML(property.title||"Property")}</strong>
             <span style="float:right">${money(amount)}</span>
         </div>`;
+
     }).join("");
 }
 
+
+// ================= HTML SAFE TEXT =================
+
 function escapeHTML(value){
+
     return String(value).replace(/[&<>"']/g,char=>({
         "&":"&amp;",
         "<":"&lt;",
@@ -457,9 +581,14 @@ function escapeHTML(value){
         '"':"&quot;",
         "'":"&#39;"
     })[char]);
+
 }
 
+
+// ================= BROKER REGISTRATION =================
+
 document.getElementById("brokerForm").addEventListener("submit",async function(event){
+
     event.preventDefault();
 
     const phone=document.getElementById("phone").value.trim();
@@ -470,21 +599,29 @@ document.getElementById("brokerForm").addEventListener("submit",async function(e
     }
 
     try{
+
         await apiRequest("/brokers/register",{
             method:"POST",
             body:JSON.stringify({phone})
         });
 
-        showMessage("Broker profile registered successfully. Waiting for Admin approval.");
+        showMessage(
+            "Broker profile registered successfully. Waiting for Admin approval."
+        );
 
         await loadDashboard();
 
     }catch(error){
+
         showMessage(error.message,true);
     }
 });
 
+
+// ================= INITIAL LOAD =================
+
 loadDashboard();
+
 </script>
 
 </body>

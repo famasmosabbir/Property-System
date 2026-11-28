@@ -17,7 +17,6 @@ const { protect, authorize } = require("../middleware/authMiddleware");
 
 router.post("/", protect, authorize("tenant"), async (req, res) => {
     try {
-
         const { propertyId, message, brokerId } = req.body;
 
         if (!propertyId || !brokerId) {
@@ -74,7 +73,6 @@ router.post("/", protect, authorize("tenant"), async (req, res) => {
         });
 
     } catch (error) {
-
         console.error("Rental Application Error:", error);
 
         res.status(500).json({
@@ -88,7 +86,6 @@ router.post("/", protect, authorize("tenant"), async (req, res) => {
 
 router.get("/my-applications", protect, authorize("tenant"), async (req, res) => {
     try {
-
         const applications = await RentalApplication.find({
             tenant: req.user._id
         })
@@ -110,7 +107,6 @@ router.get("/my-applications", protect, authorize("tenant"), async (req, res) =>
         });
 
     } catch (error) {
-
         res.status(500).json({
             message: error.message
         });
@@ -122,7 +118,6 @@ router.get("/my-applications", protect, authorize("tenant"), async (req, res) =>
 
 router.get("/landlord", protect, authorize("landlord"), async (req, res) => {
     try {
-
         const applications = await RentalApplication.find({
             landlord: req.user._id
         })
@@ -144,9 +139,48 @@ router.get("/landlord", protect, authorize("landlord"), async (req, res) => {
         });
 
     } catch (error) {
-
         res.status(500).json({
             message: error.message
+        });
+    }
+});
+
+
+// ================= BROKER: VIEW OWN RENTAL REQUESTS =================
+
+router.get("/broker", protect, authorize("broker"), async (req, res) => {
+    try {
+        // Find the logged-in user's broker profile
+        const broker = await Broker.findOne({
+            user: req.user._id
+        });
+
+        if (!broker) {
+            return res.status(404).json({
+                message: "Broker profile not found"
+            });
+        }
+
+        // Only return applications assigned to this broker
+        const applications = await RentalApplication.find({
+            broker: broker._id
+        })
+        .populate("property", "title address rent propertyType")
+        .populate("tenant", "name email")
+        .populate("landlord", "name email")
+        .sort({ createdAt: -1 });
+
+        res.json({
+            count: applications.length,
+            applications
+        });
+
+    } catch (error) {
+        console.error("Broker Rental Requests Error:", error);
+
+        res.status(500).json({
+            message: "Failed to load broker rental requests",
+            error: error.message
         });
     }
 });
@@ -155,11 +189,9 @@ router.get("/landlord", protect, authorize("landlord"), async (req, res) => {
 // ================= LANDLORD: APPROVE / REJECT APPLICATION =================
 
 router.patch("/:id/review", protect, authorize("landlord", "admin"), async (req, res) => {
-
     const session = await mongoose.startSession();
 
     try {
-
         const { status, startDate, endDate } = req.body;
 
         if (!["Approved", "Rejected"].includes(status)) {
@@ -179,7 +211,6 @@ router.patch("/:id/review", protect, authorize("landlord", "admin"), async (req,
         let createdAgreementId = null;
 
         await session.withTransaction(async () => {
-
             const application = await RentalApplication.findById(
                 req.params.id
             ).session(session);
@@ -202,13 +233,11 @@ router.patch("/:id/review", protect, authorize("landlord", "admin"), async (req,
             // REJECT APPLICATION
 
             if (status === "Rejected") {
-
                 application.status = "Rejected";
 
                 await application.save({ session });
 
                 responseMessage = "Application rejected successfully";
-
                 return;
             }
 
@@ -259,7 +288,9 @@ router.patch("/:id/review", protect, authorize("landlord", "admin"), async (req,
             }).session(session);
 
             if (existingLease) {
-                throw new Error("A lease already exists for this tenant and property");
+                throw new Error(
+                    "A lease already exists for this tenant and property"
+                );
             }
 
             // CREATE ACTIVE LEASE
@@ -286,7 +317,7 @@ router.patch("/:id/review", protect, authorize("landlord", "admin"), async (req,
                 "-" +
                 Math.floor(1000 + Math.random() * 9000);
 
-            // AUTOMATICALLY CREATE LEASE AGREEMENT
+            // CREATE LEASE AGREEMENT
 
             const agreement = new Agreement({
                 agreementNumber,
@@ -302,8 +333,6 @@ router.patch("/:id/review", protect, authorize("landlord", "admin"), async (req,
             });
 
             await agreement.save({ session });
-
-            // SAVE CREATED IDS
 
             createdLeaseId = lease._id;
             createdAgreementId = agreement._id;
@@ -348,18 +377,15 @@ router.patch("/:id/review", protect, authorize("landlord", "admin"), async (req,
             // UPDATE PROPERTY STATUS
 
             property.status = "Rented";
-
             await property.save({ session });
 
             // UPDATE APPLICATION STATUS
 
             application.status = "Approved";
-
             await application.save({ session });
 
             responseMessage =
                 "Application approved, Active Lease created, Lease Agreement generated and broker commission recorded successfully";
-
         });
 
         res.json({
@@ -370,7 +396,6 @@ router.patch("/:id/review", protect, authorize("landlord", "admin"), async (req,
         });
 
     } catch (error) {
-
         console.error("Application Review Error:", error);
 
         res.status(400).json({
@@ -379,7 +404,6 @@ router.patch("/:id/review", protect, authorize("landlord", "admin"), async (req,
         });
 
     } finally {
-
         await session.endSession();
     }
 });
