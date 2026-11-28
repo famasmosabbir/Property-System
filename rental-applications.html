@@ -1,0 +1,551 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rental Applications | Property System</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .application-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .application-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+        }
+
+        .application-card h3 {
+            color: #243b64;
+        }
+
+        .broker-section {
+            background: #f1f5fb;
+            border-left: 4px solid #4267a5;
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 6px;
+        }
+
+        .broker-section h4 {
+            margin-top: 0;
+            color: #243b64;
+        }
+
+        .broker-section p {
+            margin: 7px 0;
+        }
+
+        .broker-select {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .status {
+            font-weight: bold;
+            padding: 6px 12px;
+            border-radius: 5px;
+            display: inline-block;
+        }
+
+        .Pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .Approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .Rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .action-button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            color: white;
+            margin: 5px 5px 0 0;
+        }
+
+        .approve-button, .assign-button {
+            background: #198754;
+        }
+
+        .reject-button {
+            background: #dc3545;
+        }
+
+        .action-button:disabled {
+            background: gray;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>Property System</h2>
+    <p>Landlord Portal</p>
+
+    <a href="dashboard.html">Dashboard</a>
+    <a href="property.html">Properties</a>
+    <a href="rental-applications.html" class="active">Rental Applications</a>
+    <a href="index.html" onclick="logout()">Logout</a>
+</div>
+
+<div class="main-content">
+
+    <h1>Rental Applications</h1>
+    <p>Review applications submitted by tenants for your properties.</p>
+
+    <div id="applications" class="application-grid">
+        <p>Loading applications...</p>
+    </div>
+
+</div>
+
+<script>
+const API = "http://localhost:3000/api";
+
+const token = localStorage.getItem("token");
+const user = JSON.parse(localStorage.getItem("user") || "null");
+
+let approvedBrokers = [];
+
+// ================= LOGIN CHECK =================
+
+if (!token || !user || user.role !== "landlord") {
+    alert("Please login with a Landlord account.");
+    window.location.replace("index.html");
+}
+
+// ================= LOGOUT =================
+
+function logout() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+}
+
+// ================= LOAD APPROVED BROKERS =================
+
+async function loadApprovedBrokers() {
+    const response = await fetch(`${API}/brokers/approved`, {
+        headers: {
+            "Authorization": `Bearer ${token}`
+        }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message || "Failed to load approved brokers");
+    }
+
+    approvedBrokers = data.brokers || [];
+}
+
+// ================= LOAD APPLICATIONS =================
+
+async function loadApplications() {
+
+    const container = document.getElementById("applications");
+
+    container.innerHTML = "<p>Loading applications...</p>";
+
+    try {
+
+        await loadApprovedBrokers();
+
+        const response = await fetch(
+            `${API}/rental-applications/landlord`,
+            {
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Failed to load applications");
+        }
+
+        const applications = data.applications || [];
+
+        container.innerHTML = "";
+
+        if (applications.length === 0) {
+            container.innerHTML = "<p>No rental applications found.</p>";
+            return;
+        }
+
+        applications.forEach(function(application) {
+
+            const card = document.createElement("div");
+            card.className = "application-card";
+
+            // PROPERTY
+
+            const propertyTitle = document.createElement("h3");
+            propertyTitle.textContent =
+                application.property?.title || "Property";
+
+            // TENANT
+
+            const tenantName = document.createElement("p");
+            tenantName.textContent =
+                "Tenant: " + (application.tenant?.name || "Unknown");
+
+            const tenantEmail = document.createElement("p");
+            tenantEmail.textContent =
+                "Tenant Email: " + (application.tenant?.email || "N/A");
+
+            // RENT
+
+            const rent = document.createElement("p");
+            rent.textContent =
+                "Monthly Rent: ৳" +
+                Number(application.property?.rent || 0).toLocaleString();
+
+            // MESSAGE
+
+            const message = document.createElement("p");
+            message.textContent =
+                "Message: " + (application.message || "No message");
+
+            // BROKER INFORMATION
+
+            const brokerSection = document.createElement("div");
+            brokerSection.className = "broker-section";
+
+            const brokerHeading = document.createElement("h4");
+            brokerHeading.textContent = "Broker Information";
+
+            brokerSection.appendChild(brokerHeading);
+
+            const broker = application.broker;
+
+            if (broker && broker.user) {
+
+                const details = [
+                    "Broker Name: " + (broker.user.name || "Unknown"),
+                    "Broker Email: " + (broker.user.email || "N/A"),
+                    "Broker Phone: " + (broker.phone || "N/A"),
+                    "Monthly Commission: " +
+                        Number(broker.commissionRate || 5) + "%",
+                    "Broker Status: " + (broker.status || "N/A")
+                ];
+
+                details.forEach(function(detail) {
+                    const p = document.createElement("p");
+                    p.textContent = detail;
+                    brokerSection.appendChild(p);
+                });
+
+            } else {
+
+                const noBroker = document.createElement("p");
+                noBroker.textContent = "No broker assigned yet.";
+                brokerSection.appendChild(noBroker);
+
+                if (application.status === "Approved") {
+
+                    if (approvedBrokers.length > 0) {
+
+                        const select = document.createElement("select");
+                        select.className = "broker-select";
+
+                        const placeholder = document.createElement("option");
+                        placeholder.value = "";
+                        placeholder.textContent = "Select an Approved Broker";
+                        placeholder.disabled = true;
+                        placeholder.selected = true;
+
+                        select.appendChild(placeholder);
+
+                        approvedBrokers.forEach(function(item) {
+
+                            const option = document.createElement("option");
+                            option.value = item._id;
+
+                            const name = item.user?.name || "Broker";
+
+                            option.textContent =
+                                name + " | " +
+                                (item.commissionRate || 5) + "% commission";
+
+                            select.appendChild(option);
+                        });
+
+                        const assignButton = document.createElement("button");
+                        assignButton.className =
+                            "action-button assign-button";
+                        assignButton.textContent = "Assign Broker";
+
+                        assignButton.onclick = function() {
+                            assignBroker(
+                                application._id,
+                                select.value,
+                                assignButton
+                            );
+                        };
+
+                        brokerSection.appendChild(select);
+                        brokerSection.appendChild(assignButton);
+
+                    } else {
+
+                        const noApproved = document.createElement("p");
+                        noApproved.textContent =
+                            "No approved brokers are available.";
+                        brokerSection.appendChild(noApproved);
+                    }
+                }
+            }
+
+            // APPLICATION STATUS
+
+            const status = document.createElement("span");
+            status.className = "status " + application.status;
+            status.textContent = application.status;
+
+            card.append(
+                propertyTitle,
+                tenantName,
+                tenantEmail,
+                rent,
+                message,
+                brokerSection,
+                status
+            );
+
+            // APPROVE / REJECT
+
+            if (application.status === "Pending") {
+
+                const approveButton = document.createElement("button");
+                approveButton.className =
+                    "action-button approve-button";
+                approveButton.textContent = "Approve";
+
+                const rejectButton = document.createElement("button");
+                rejectButton.className =
+                    "action-button reject-button";
+                rejectButton.textContent = "Reject";
+
+                approveButton.onclick = function() {
+                    reviewApplication(
+                        application._id,
+                        "Approved",
+                        approveButton,
+                        rejectButton
+                    );
+                };
+
+                rejectButton.onclick = function() {
+                    reviewApplication(
+                        application._id,
+                        "Rejected",
+                        approveButton,
+                        rejectButton
+                    );
+                };
+
+                card.append(approveButton, rejectButton);
+            }
+
+            container.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error(error);
+
+        container.innerHTML =
+            "<p>Error: " + error.message + "</p>";
+    }
+}
+
+// ================= ASSIGN BROKER =================
+
+async function assignBroker(applicationId, brokerId, button) {
+
+    if (!brokerId) {
+        alert("Please select a broker first.");
+        return;
+    }
+
+    const confirmed = confirm(
+        "Are you sure you want to assign this broker?"
+    );
+
+    if (!confirmed) return;
+
+    button.disabled = true;
+    button.textContent = "Assigning...";
+
+    try {
+
+        const response = await fetch(
+            `${API}/rental-applications/${applicationId}/assign-broker`,
+            {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({ brokerId })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Failed to assign broker");
+        }
+
+        alert(data.message);
+        await loadApplications();
+
+    } catch (error) {
+
+        alert(error.message);
+
+        button.disabled = false;
+        button.textContent = "Assign Broker";
+    }
+}
+
+// ================= APPROVE / REJECT =================
+
+async function reviewApplication(
+    id,
+    status,
+    approveButton,
+    rejectButton
+) {
+
+    let startDate = null;
+    let endDate = null;
+
+    if (status === "Approved") {
+
+        startDate = prompt(
+            "Enter Lease Start Date (YYYY-MM-DD):"
+        );
+
+        if (!startDate) return;
+
+        endDate = prompt(
+            "Enter Lease End Date (YYYY-MM-DD):"
+        );
+
+        if (!endDate) return;
+
+        const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+
+        if (
+            !datePattern.test(startDate) ||
+            !datePattern.test(endDate)
+        ) {
+            alert("Please enter dates in YYYY-MM-DD format.");
+            return;
+        }
+
+        // Parse dates in UTC to avoid timezone conversion issues
+
+        const start = new Date(startDate + "T00:00:00Z");
+        const end = new Date(endDate + "T00:00:00Z");
+
+        // Validate actual calendar dates and date order
+
+        if (
+            isNaN(start.getTime()) ||
+            isNaN(end.getTime()) ||
+            start.toISOString().slice(0, 10) !== startDate ||
+            end.toISOString().slice(0, 10) !== endDate ||
+            end <= start
+        ) {
+            alert("Invalid dates. End Date must be after Start Date.");
+            return;
+        }
+    }
+
+    const confirmed = confirm(
+        "Are you sure you want to " +
+        status.toLowerCase() +
+        " this application?"
+    );
+
+    if (!confirmed) return;
+
+    approveButton.disabled = true;
+    rejectButton.disabled = true;
+
+    try {
+
+        const requestBody = { status: status };
+
+        if (status === "Approved") {
+            requestBody.startDate = startDate;
+            requestBody.endDate = endDate;
+        }
+
+        const response = await fetch(
+            `${API}/rental-applications/${id}/review`,
+            {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify(requestBody)
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Review failed");
+        }
+
+        alert(data.message);
+
+        await loadApplications();
+
+    } catch (error) {
+
+        alert(error.message);
+
+        approveButton.disabled = false;
+        rejectButton.disabled = false;
+    }
+}
+
+// ================= INITIAL LOAD =================
+
+if (token && user && user.role === "landlord") {
+    loadApplications();
+}
+
+</script>
+
+</body>
+</html>

@@ -2,7 +2,8 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 
-// Verify User Authentication
+// ================= VERIFY USER AUTHENTICATION =================
+
 const protect = async (req, res, next) => {
     try {
         const authHeader = req.headers.authorization;
@@ -33,18 +34,39 @@ const protect = async (req, res, next) => {
         next();
 
     } catch (error) {
+        console.error("Authentication Error:", error.message);
+
         return res.status(401).json({
             message: "Invalid or expired token"
         });
     }
 };
 
-// Check User Role
+
+// ================= CHECK USER ROLE =================
+// Case-insensitive role checking
+
 const authorize = (...roles) => {
     return (req, res, next) => {
-        if (!req.user || !roles.includes(req.user.role)) {
+
+        const userRole = String(
+            req.user?.role || ""
+        ).toLowerCase();
+
+        const allowedRoles = roles.map(role =>
+            String(role).toLowerCase()
+        );
+
+        if (!userRole || !allowedRoles.includes(userRole)) {
+
+            console.log(
+                "Permission denied. User role:",
+                req.user?.role
+            );
+
             return res.status(403).json({
-                message: "Access denied. Permission not allowed."
+                message: "Access denied. Permission not allowed.",
+                userRole: req.user?.role
             });
         }
 
@@ -52,4 +74,10 @@ const authorize = (...roles) => {
     };
 };
 
-module.exports = { protect, authorize };
+
+// ================= EXPORT MIDDLEWARE =================
+
+module.exports = {
+    protect,
+    authorize
+};

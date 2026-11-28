@@ -1,0 +1,771 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Home | Property Leasing & Maintenance Ecosystem</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: #f7f9fc;
+            color: #1d2939;
+        }
+
+        /* Navbar */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 7%;
+            background: white;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 21px;
+            font-weight: bold;
+            color: #173b75;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #344054;
+            font-weight: 600;
+        }
+
+        .nav-links a:hover {
+            color: #2563eb;
+        }
+
+        .nav-button {
+            background: #173b75;
+            color: white !important;
+            padding: 11px 20px;
+            border-radius: 7px;
+        }
+
+        /* Hero */
+        .hero {
+            min-height: 530px;
+            padding: 100px 7%;
+            display: flex;
+            align-items: center;
+            background:
+                linear-gradient(90deg, rgba(10,29,58,.93), rgba(10,29,58,.55)),
+                url("https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1800&q=85");
+            background-size: cover;
+            background-position: center;
+            color: white;
+        }
+
+        .hero-content {
+            max-width: 650px;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            line-height: 1.2;
+            margin-bottom: 22px;
+        }
+
+        .hero p {
+            font-size: 17px;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            color: #e5eaf3;
+        }
+
+        .primary-btn, .secondary-btn {
+            display: inline-block;
+            padding: 14px 25px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .primary-btn {
+            background: #2563eb;
+            color: white;
+        }
+
+        .secondary-btn {
+            border: 1px solid white;
+            color: white;
+        }
+
+        /* Common Sections */
+        section {
+            padding: 75px 7%;
+        }
+
+        .section-heading {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .section-heading h2 {
+            font-size: 32px;
+            color: #173b75;
+            margin-bottom: 12px;
+        }
+
+        .section-heading p {
+            color: #667085;
+            line-height: 1.7;
+        }
+
+        /* Features */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+
+        .feature-card .icon {
+            font-size: 40px;
+            margin-bottom: 18px;
+        }
+
+        .feature-card h3 {
+            margin-bottom: 12px;
+            color: #173b75;
+        }
+
+        .feature-card p {
+            color: #667085;
+            line-height: 1.7;
+        }
+
+        /* How it works */
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .step {
+            padding: 30px;
+            background: #edf3ff;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .step-number {
+            background: #173b75;
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 18px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .step h3 {
+            margin-bottom: 12px;
+            color: #173b75;
+        }
+
+        .step p {
+            color: #667085;
+            line-height: 1.7;
+        }
+
+        /* Brokers */
+        .broker-section {
+            background: white;
+        }
+
+        .broker-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .broker-card {
+            padding: 30px;
+            text-align: center;
+            background: #f7f9fc;
+            border-radius: 12px;
+            border: 1px solid #e5eaf2;
+        }
+
+        .broker-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .broker-card h3 {
+            color: #173b75;
+            margin-bottom: 10px;
+        }
+
+        .broker-card p {
+            color: #667085;
+            line-height: 1.6;
+        }
+
+        /* About */
+        .about {
+            text-align: center;
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .about p {
+            color: #667085;
+            line-height: 1.9;
+            font-size: 16px;
+        }
+
+        /* Public Reviews */
+        .review-section {
+            background: #edf3ff;
+        }
+
+        .review-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+        }
+
+        .review-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.06);
+            border: 1px solid #e5eaf2;
+        }
+
+        .review-card h3 {
+            color: #173b75;
+            margin-bottom: 10px;
+        }
+
+        .review-card p {
+            color: #667085;
+            line-height: 1.7;
+            margin: 10px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .review-property {
+            font-weight: bold;
+            color: #2563eb !important;
+        }
+
+        .review-date {
+            font-size: 13px;
+            color: #98a2b3 !important;
+        }
+
+        .review-empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            color: #667085;
+        }
+
+        .review-count {
+            text-align: center;
+            color: #667085;
+            margin-top: 25px;
+        }
+
+        /* CTA */
+        .cta {
+            text-align: center;
+            background: #173b75;
+            color: white;
+        }
+
+        .cta h2 {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .cta p {
+            margin-bottom: 25px;
+            line-height: 1.7;
+            color: #e5eaf3;
+        }
+
+        .cta .primary-btn {
+            background: white;
+            color: #173b75;
+        }
+
+        /* Footer */
+        footer {
+            background: #101d32;
+            color: white;
+            padding: 30px 7%;
+            text-align: center;
+        }
+
+        footer p {
+            color: #c5cedb;
+            line-height: 1.8;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+
+            nav {
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 15px;
+            }
+
+            .hero {
+                padding: 75px 7%;
+            }
+
+            .hero h1 {
+                font-size: 34px;
+            }
+
+            .feature-grid,
+            .steps,
+            .broker-grid,
+            .review-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav>
+
+        <div class="logo">🏢 Property Ecosystem</div>
+
+        <div class="nav-links">
+
+            <a href="home.html">Home</a>
+            <a href="#features">Services</a>
+            <a href="#how-it-works">How It Works</a>
+            <a href="#brokers">Brokers</a>
+            <a href="#reviews">Reviews</a>
+            <a href="#about">About</a>
+            <a href="index.html" class="nav-button">Login</a>
+            <a href="register.html" class="nav-button">Register</a>
+
+        </div>
+
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero">
+
+        <div class="hero-content">
+
+            <h1>Find Your Perfect Property With Confidence</h1>
+
+            <p>
+                A smarter way to manage property leasing, rental applications,
+                maintenance requests and payments — all in one platform.
+            </p>
+
+            <a href="register.html" class="primary-btn">Get Started</a>
+            <a href="index.html" class="secondary-btn">Login</a>
+
+        </div>
+
+    </header>
+
+    <!-- Features -->
+    <section id="features">
+
+        <div class="section-heading">
+
+            <h2>Our Services</h2>
+
+            <p>
+                Everything you need for a smooth property management experience.
+            </p>
+
+        </div>
+
+        <div class="feature-grid">
+
+            <div class="feature-card">
+                <div class="icon">🏠</div>
+                <h3>Property Management</h3>
+                <p>
+                    Manage property information, rent details, images and availability.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="icon">📄</div>
+                <h3>Rental Applications</h3>
+                <p>
+                    Submit rental requests and manage the application process.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="icon">🔧</div>
+                <h3>Maintenance Support</h3>
+                <p>
+                    Submit and track maintenance requests for rental properties.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="icon">💳</div>
+                <h3>Payment Management</h3>
+                <p>
+                    Keep rental payment records and monitor payment status.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="icon">🤝</div>
+                <h3>Broker Support</h3>
+                <p>
+                    Connect tenants and landlords through our broker network.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="icon">📊</div>
+                <h3>Dashboard & Reports</h3>
+                <p>
+                    Track properties, requests, leases and important activities.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- How it Works -->
+    <section id="how-it-works">
+
+        <div class="section-heading">
+
+            <h2>How It Works</h2>
+            <p>Three simple steps to get started.</p>
+
+        </div>
+
+        <div class="steps">
+
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3>Create Account</h3>
+                <p>
+                    Register as a tenant, landlord or broker to access the platform.
+                </p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3>Find or Manage Property</h3>
+                <p>
+                    Explore available properties, submit requests or manage listings.
+                </p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3>Complete the Process</h3>
+                <p>
+                    Manage leases, payments and maintenance through your dashboard.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Broker Section -->
+    <section class="broker-section" id="brokers">
+
+        <div class="section-heading">
+
+            <h2>Our Broker Network</h2>
+            <p>
+                Professional support to make property leasing easier.
+            </p>
+
+        </div>
+
+        <div class="broker-grid">
+
+            <div class="broker-card">
+                <div class="broker-icon">👨‍💼</div>
+                <h3>Broker Network 01</h3>
+                <p>
+                    Helping tenants and landlords connect with suitable properties.
+                </p>
+            </div>
+
+            <div class="broker-card">
+                <div class="broker-icon">👨‍💼</div>
+                <h3>Broker Network 02</h3>
+                <p>
+                    Supporting property searches and rental application coordination.
+                </p>
+            </div>
+
+            <div class="broker-card">
+                <div class="broker-icon">👨‍💼</div>
+                <h3>Broker Network 03</h3>
+                <p>
+                    Assisting with property leasing and communication.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Public Reviews Section -->
+    <section class="review-section" id="reviews">
+
+        <div class="section-heading">
+
+            <h2>What Our Tenants Say</h2>
+
+            <p>
+                Read experiences shared by tenants who have leased properties.
+            </p>
+
+        </div>
+
+        <div id="publicReviewList" class="review-grid">
+
+            <div class="review-empty">
+                Loading reviews...
+            </div>
+
+        </div>
+
+        <p id="reviewCount" class="review-count"></p>
+
+    </section>
+
+    <!-- About -->
+    <section id="about">
+
+        <div class="about">
+
+            <div class="section-heading">
+                <h2>About Our Platform</h2>
+            </div>
+
+            <p>
+                Property Leasing & Maintenance Ecosystem is designed to simplify
+                the rental property management process. It connects landlords,
+                tenants, brokers and administrators through a centralized platform.
+                From property listings and rental applications to lease management,
+                payments and maintenance tracking, our goal is to make property
+                management more organized, transparent and efficient.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- CTA -->
+    <section class="cta">
+
+        <h2>Ready to Get Started?</h2>
+
+        <p>
+            Join our platform and make property leasing easier.
+        </p>
+
+        <a href="register.html" class="primary-btn">
+            Create Your Account
+        </a>
+
+    </section>
+
+    <!-- Footer -->
+    <footer>
+
+        <p>© 2026 Property Leasing & Maintenance Ecosystem</p>
+
+        <p>Smart Property Management for Everyone</p>
+
+    </footer>
+
+
+    <!-- PUBLIC REVIEW JAVASCRIPT -->
+    <script>
+
+        async function loadPublicReviews() {
+
+            const reviewList = document.getElementById("publicReviewList");
+            const reviewCount = document.getElementById("reviewCount");
+
+            try {
+
+                const response = await fetch(
+                    "http://localhost:3000/api/comments/public/all"
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || "Failed to load reviews");
+                }
+
+                const comments = data.comments || [];
+
+                if (comments.length === 0) {
+
+                    reviewList.innerHTML = `
+                        <div class="review-empty">
+                            <h3>No Reviews Yet</h3>
+                            <p>Be the first to share your experience.</p>
+                        </div>
+                    `;
+
+                    reviewCount.textContent = "0 Reviews";
+
+                    return;
+                }
+
+                reviewList.innerHTML = comments.map(review => {
+
+                    const propertyTitle = review.property
+                        ? review.property.title
+                        : "Property";
+
+                    const propertyAddress = review.property
+                        ? review.property.address
+                        : "";
+
+                    const tenantName = review.tenant
+                        ? review.tenant.name
+                        : "Tenant";
+
+                    const comment = review.comment || "";
+
+                    const reviewDate = review.createdAt
+                        ? new Date(review.createdAt).toLocaleDateString()
+                        : "";
+
+                    return `
+                        <div class="review-card">
+
+                            <h3>👤 ${escapeHTML(tenantName)}</h3>
+
+                            <p class="review-property">
+                                🏠 ${escapeHTML(propertyTitle)}
+                            </p>
+
+                            <p>
+                                📍 ${escapeHTML(propertyAddress)}
+                            </p>
+
+                            <p>
+                                "${escapeHTML(comment)}"
+                            </p>
+
+                            <p class="review-date">
+                                📅 ${escapeHTML(reviewDate)}
+                            </p>
+
+                        </div>
+                    `;
+
+                }).join("");
+
+                reviewCount.textContent =
+                    `${comments.length} Review(s) shared by our tenants`;
+
+            } catch (error) {
+
+                console.error("Review loading error:", error);
+
+                reviewList.innerHTML = `
+                    <div class="review-empty">
+                        <h3>Unable to Load Reviews</h3>
+                        <p>Please make sure the backend server is running.</p>
+                        <button onclick="loadPublicReviews()"
+                            style="margin-top:15px;padding:10px 20px;
+                            background:#173b75;color:white;border:none;
+                            border-radius:6px;cursor:pointer;">
+                            Try Again
+                        </button>
+                    </div>
+                `;
+
+                reviewCount.textContent = "";
+
+            }
+
+        }
+
+        function escapeHTML(value) {
+
+            return String(value).replace(/[&<>"']/g, function(char) {
+
+                return {
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#39;"
+                }[char];
+
+            });
+
+        }
+
+        // Load reviews when Home Page opens
+        loadPublicReviews();
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,2047 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tenant Dashboard | Property Ecosystem</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+.welcome-box {
+    background: linear-gradient(135deg, #243b64, #4267a5);
+    color: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.property-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.property-card {
+    background: white;
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.property-card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.rent-price {
+    color: #243b64;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.apply-button,
+.payment-submit,
+.refresh-button {
+    background: #243b64;
+    color: white;
+    border: none;
+    padding: 11px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.apply-button {
+    width: 100%;
+}
+
+.apply-button:hover,
+.payment-submit:hover,
+.refresh-button:hover {
+    background: #162847;
+}
+
+.apply-button:disabled,
+.payment-submit:disabled,
+.comment-submit:disabled {
+    background: gray;
+    cursor: not-allowed;
+}
+
+.application-message,
+.payment-message {
+    margin-top: 10px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.broker-label {
+    display: block;
+    margin: 12px 0 6px;
+    font-weight: bold;
+    color: #243b64;
+}
+
+.broker-select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    background: white;
+}
+
+.broker-info {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 10px;
+}
+
+.reminder-section,
+.payment-section,
+.history-section {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+}
+
+.reminder-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.reminder-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 15px;
+}
+
+.reminder-card {
+    border: 1px solid #e0e0e0;
+    border-left: 5px solid #4267a5;
+    padding: 16px;
+    border-radius: 9px;
+    background: #fafbff;
+}
+
+.reminder-card.overdue {
+    border-left-color: #dc3545;
+}
+
+.reminder-card.due-today {
+    border-left-color: #e69500;
+}
+
+.reminder-card.upcoming {
+    border-left-color: #198754;
+}
+
+.reminder-card h3 {
+    margin-top: 0;
+    color: #243b64;
+}
+
+.empty-reminders {
+    padding: 20px;
+    background: #f4f8f5;
+    border-radius: 8px;
+    color: #198754;
+    text-align: center;
+}
+
+.error-message {
+    color: #dc3545;
+    padding: 10px;
+}
+
+.payment-form {
+    max-width: 650px;
+}
+
+.payment-form label {
+    display: block;
+    font-weight: bold;
+    margin: 14px 0 6px;
+    color: #243b64;
+}
+
+.payment-form input,
+.payment-form select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+.payment-submit {
+    margin-top: 18px;
+}
+
+.payment-note {
+    background: #fff8e6;
+    padding: 12px;
+    border-radius: 7px;
+    color: #775500;
+    font-size: 13px;
+    margin-top: 15px;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+.history-table th,
+.history-table td {
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+}
+
+.history-table th {
+    background: #243b64;
+    color: white;
+}
+
+.broker-details {
+    background: #f4f7fc;
+    border: 1px solid #dce5f3;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 12px;
+}
+
+/* PROPERTY COMMENTS */
+
+.comments-section {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid #e1e5ec;
+}
+
+.comments-section h4 {
+    margin: 0 0 10px;
+    color: #243b64;
+}
+
+.comment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.comment-item {
+    background: #f5f7fb;
+    border-radius: 8px;
+    padding: 10px;
+    overflow-wrap: anywhere;
+}
+
+.comment-author {
+    display: block;
+    color: #243b64;
+    margin-bottom: 4px;
+}
+
+.comment-date {
+    display: block;
+    color: #777;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.comment-form textarea {
+    width: 100%;
+    min-height: 85px;
+    box-sizing: border-box;
+    padding: 10px;
+    border: 1px solid #ccd3df;
+    border-radius: 7px;
+    resize: vertical;
+    font-family: inherit;
+}
+
+.comment-submit {
+    margin-top: 8px;
+    background: #243b64;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 9px 14px;
+    cursor: pointer;
+}
+
+.comment-message {
+    margin: 7px 0 0;
+    font-size: 13px;
+}
+
+.comment-empty {
+    color: #777;
+    font-size: 13px;
+}
+
+/* PROPERTY CART */
+
+.cart-section {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    margin: 25px 0 30px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+}
+
+.cart-summary {
+    background: #f1f5fb;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+    color: #243b64;
+    font-weight: bold;
+}
+
+.cart-button {
+    width: 100%;
+    background: #198754;
+    color: white;
+    border: none;
+    padding: 11px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 8px 0;
+}
+
+.cart-button:hover {
+    background: #146c43;
+}
+
+.cart-button:disabled {
+    background: gray;
+    cursor: not-allowed;
+}
+
+.remove-cart-button {
+    width: 100%;
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 8px;
+}
+
+.remove-cart-button:hover {
+    background: #b02a37;
+}
+
+.cart-empty {
+    background: #f5f7fb;
+    padding: 20px;
+    text-align: center;
+    border-radius: 8px;
+    color: #666;
+}
+
+.cart-note {
+    color: #666;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+/* LEASE AGREEMENTS */
+
+.agreement-section {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    margin: 25px 0 30px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+}
+
+.agreement-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.agreement-card {
+    background: #fbfcff;
+    border: 1px solid #dce5f3;
+    border-radius: 12px;
+    padding: 18px;
+    overflow-wrap: anywhere;
+}
+
+.agreement-card h3 {
+    color: #243b64;
+    margin-top: 0;
+}
+
+.agreement-card p {
+    margin: 9px 0;
+}
+
+.agreement-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    background: #fff3cd;
+    color: #856404;
+}
+
+.agreement-status.signed {
+    background: #d1e7dd;
+    color: #0f5132;
+}
+
+.agreement-status.cancelled {
+    background: #f8d7da;
+    color: #842029;
+}
+
+.agreement-terms {
+    background: #f1f5fb;
+    padding: 12px 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+}
+
+.agreement-terms h4 {
+    color: #243b64;
+    margin-top: 0;
+}
+
+.agreement-terms ol {
+    padding-left: 20px;
+}
+
+.agreement-terms li {
+    margin-bottom: 7px;
+    font-size: 13px;
+}
+
+.agreement-button {
+    display: block;
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 6px;
+    background: #243b64;
+    color: white;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.agreement-button:hover {
+    background: #162847;
+}
+
+.agreement-button:disabled {
+    background: gray;
+    cursor: not-allowed;
+}
+
+.signature-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px;
+    border: 1px solid #ccd3df;
+    border-radius: 6px;
+    margin-top: 8px;
+}
+
+.agreement-message {
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.agreement-note {
+    background: #fff8e6;
+    color: #775500;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-top: 15px;
+}
+
+@media(max-width:600px) {
+    .agreement-section,
+    .cart-section,
+    .history-section,
+    .payment-section,
+    .reminder-section {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>Property System</h2>
+    <p>Tenant Portal</p>
+
+    <a href="tenant-dashboard.html" class="active">Dashboard</a>
+    <a href="tenant.html">Tenant Management</a>
+    <a href="lease.html">Leases</a>
+    <a href="maintenance.html">Maintenance</a>
+    <a href="payment.html">Payments</a>
+    <a href="#" onclick="logout(); return false;">Logout</a>
+</div>
+
+<div class="main-content">
+
+    <div class="welcome-box">
+        <h1>Welcome, <span id="tenantName">Tenant</span>!</h1>
+        <p>Find your preferred property and manage your rental information.</p>
+    </div>
+
+    <!-- RENT DUE REMINDERS -->
+
+    <div class="reminder-section">
+        <div class="reminder-header">
+            <div>
+                <h2>🔔 Rent Due Reminders</h2>
+                <p>Check your upcoming and overdue rent payments.</p>
+            </div>
+
+            <button class="refresh-button" onclick="loadDueReminders()">
+                ↻ Refresh
+            </button>
+        </div>
+
+        <div id="reminderContainer">
+            <p>Loading rent reminders...</p>
+        </div>
+    </div>
+
+    <!-- PAYMENT SUBMISSION -->
+
+    <div class="payment-section">
+        <h2>💳 Submit Rental Payment</h2>
+        <p>Choose your approved lease and submit your monthly rent payment.</p>
+
+        <form id="paymentForm" class="payment-form">
+
+            <label for="paymentLease">Select Lease</label>
+            <select id="paymentLease" required>
+                <option value="">Loading your leases...</option>
+            </select>
+
+            <label for="paymentAmount">Payment Amount (৳)</label>
+            <input type="number" id="paymentAmount"
+                placeholder="Select a lease first" min="1"
+                step="0.01" required>
+
+            <label for="billingMonth">Billing Month</label>
+            <input type="month" id="billingMonth" required>
+
+            <label for="paymentMethod">Payment Method</label>
+            <select id="paymentMethod" required>
+                <option value="">Select payment method</option>
+                <option value="Cash">Cash</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="Mobile Banking">Mobile Banking</option>
+            </select>
+
+            <label for="transactionId">Transaction ID (Optional)</label>
+            <input type="text" id="transactionId"
+                placeholder="Enter transaction ID">
+
+            <button type="submit" class="payment-submit" id="paymentSubmit">
+                Submit Payment
+            </button>
+
+            <p id="paymentMessage" class="payment-message"></p>
+        </form>
+
+        <div class="payment-note">
+            Note: Payment submission will be recorded by the system.
+            This does not automatically verify receipt of money through a bank
+            or mobile banking provider.
+        </div>
+    </div>
+
+    <!-- PAYMENT HISTORY -->
+
+    <div class="history-section">
+        <div class="reminder-header">
+            <div>
+                <h2>📋 My Payment History</h2>
+                <p>View your submitted rental payments.</p>
+            </div>
+
+            <button class="refresh-button" onclick="loadPaymentHistory()">
+                ↻ Refresh
+            </button>
+        </div>
+
+        <div class="table-container">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Property</th>
+                        <th>Amount</th>
+                        <th>Billing Month</th>
+                        <th>Payment Date</th>
+                        <th>Method</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="paymentHistoryBody">
+                    <tr>
+                        <td colspan="6">Loading payment history...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- MY LEASED PROPERTIES & REVIEWS -->
+
+    <div class="history-section">
+        <h2>🏠 My Leased Properties & Reviews</h2>
+        <p>Share your experience about properties you have leased.</p>
+
+        <div id="leasedPropertiesForReviews" class="property-grid">
+            <p>Loading your leased properties...</p>
+        </div>
+    </div>
+
+    <!-- MY LEASE AGREEMENTS -->
+
+    <div class="agreement-section">
+        <div class="reminder-header">
+            <div>
+                <h2>📄 My Lease Agreements</h2>
+                <p>View, sign and download your rental agreements.</p>
+            </div>
+
+            <button class="refresh-button" onclick="loadMyAgreements()">
+                ↻ Refresh Agreements
+            </button>
+        </div>
+
+        <div id="myAgreementsContainer" class="agreement-grid">
+            <p>Loading your agreements...</p>
+        </div>
+
+        <div class="agreement-note">
+            Note: Typing your name records your acknowledgement in this project.
+            It is not a verified electronic signature or legal identity verification.
+        </div>
+    </div>
+
+    <!-- MY PROPERTY CART -->
+
+    <div class="cart-section">
+        <h2>🛒 My Property Cart</h2>
+        <p>View and manage the properties you have selected.</p>
+
+        <div class="cart-summary">
+            <p>Selected Properties: <span id="cartCount">0</span></p>
+            <p>Total Monthly Rent: ৳<span id="cartTotal">0</span></p>
+        </div>
+
+        <div id="myCartContainer" class="property-grid">
+            <p>Loading your cart...</p>
+        </div>
+
+        <p class="cart-note">
+            Note: Adding a property to your cart does not submit a rental
+            application or reserve the property.
+        </p>
+    </div>
+
+    <!-- AVAILABLE PROPERTIES -->
+
+    <h2>Available Properties</h2>
+    <p>Choose a property and an approved broker to submit your rental application.</p>
+
+    <div id="availableProperties" class="property-grid">
+        <p>Loading properties...</p>
+    </div>
+
+</div>
+
+<script>
+
+const API = "http://localhost:3000/api";
+const SERVER_URL = "http://localhost:3000";
+
+const token = localStorage.getItem("token");
+const user = JSON.parse(localStorage.getItem("user") || "null");
+
+let approvedBrokers = [];
+let tenantLeases = [];
+let allTenantLeases = [];
+
+if (!token || !user || user.role !== "tenant") {
+    alert("Please login with a Tenant account.");
+    window.location.replace("index.html");
+} else {
+    document.getElementById("tenantName").textContent =
+        user.name || "Tenant";
+}
+
+function logout() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.replace("index.html");
+}
+
+function formatDate(date) {
+    if (!date) return "N/A";
+
+    return new Date(date).toLocaleDateString("en-GB");
+}
+
+// LOAD RENT DUE REMINDERS
+
+async function loadDueReminders() {
+
+    const container = document.getElementById("reminderContainer");
+    container.innerHTML = "<p>Loading rent reminders...</p>";
+
+    try {
+        const response = await fetch(`${API}/payments/due-reminders`, {
+            headers: { Authorization: `Bearer ${token}` }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Failed to load reminders");
+        }
+
+        const reminders = data.reminders || [];
+
+        if (!reminders.length) {
+            container.innerHTML = `
+                <div class="empty-reminders">
+                    <h3>✓ No Pending Rent Reminders</h3>
+                    <p>You currently have no pending rent payments with a due date.</p>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = "";
+
+        const grid = document.createElement("div");
+        grid.className = "reminder-grid";
+
+        reminders.forEach(payment => {
+
+            const card = document.createElement("div");
+            card.className = "reminder-card";
+
+            const status = payment.reminderStatus || "Upcoming";
+
+            card.classList.add(
+                status === "Overdue" ? "overdue" :
+                status === "Due Today" ? "due-today" : "upcoming"
+            );
+
+            const title = document.createElement("h3");
+            title.textContent =
+                payment.lease?.property?.title || "Rental Property";
+
+            const amount = document.createElement("p");
+            amount.textContent =
+                "Rent: ৳" + Number(payment.amount || 0).toLocaleString();
+
+            const dueDate = document.createElement("p");
+            dueDate.textContent =
+                "Due Date: " + formatDate(payment.dueDate);
+
+            const month = document.createElement("p");
+            month.textContent = "Billing Month: " + (payment.billingMonth || "N/A");
+
+            const statusText = document.createElement("strong");
+            statusText.textContent = status;
+
+            card.append(title, amount, dueDate, month, statusText);
+            grid.appendChild(card);
+        });
+
+        container.appendChild(grid);
+
+    } catch (error) {
+        console.error(error);
+        container.innerHTML = `<p class="error-message">${error.message}</p>`;
+    }
+}
+
+// LOAD TENANT LEASES
+
+async function loadTenantLeases() {
+
+    const select = document.getElementById("paymentLease");
+    const amountInput = document.getElementById("paymentAmount");
+
+    try {
+        const response = await fetch(`${API}/leases/my-leases`, {
+            headers: { Authorization: `Bearer ${token}` }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Failed to load leases");
+        }
+
+        allTenantLeases = data.leases || [];
+
+        tenantLeases = allTenantLeases.filter(lease =>
+            ["Approved", "Active"].includes(lease.status)
+        );
+
+        select.innerHTML =
+            '<option value="">Select an approved lease</option>';
+
+        if (!tenantLeases.length) {
+            select.innerHTML =
+                '<option value="">No approved or active lease found</option>';
+            amountInput.value = "";
+            return;
+        }
+
+        tenantLeases.forEach(lease => {
+            const option = document.createElement("option");
+            option.value = lease._id;
+            option.textContent =
+                `${lease.property?.title || "Property"} - ৳${Number(lease.monthlyRent || 0).toLocaleString()}`;
+            select.appendChild(option);
+        });
+
+    } catch (error) {
+        console.error(error);
+        select.innerHTML = '<option value="">Unable to load leases</option>';
+    }
+}
+
+// SELECT LEASE
+
+document.getElementById("paymentLease").addEventListener("change", function() {
+
+    const selectedLease = tenantLeases.find(
+        lease => lease._id === this.value
+    );
+
+    document.getElementById("paymentAmount").value =
+        selectedLease ? selectedLease.monthlyRent : "";
+});
+
+// SUBMIT PAYMENT
+
+document.getElementById("paymentForm").addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const leaseId = document.getElementById("paymentLease").value;
+    const amount = Number(document.getElementById("paymentAmount").value);
+    const billingMonth = document.getElementById("billingMonth").value;
+    const paymentMethod = document.getElementById("paymentMethod").value;
+    const transactionId = document.getElementById("transactionId").value.trim();
+
+    const message = document.getElementById("paymentMessage");
+    const button = document.getElementById("paymentSubmit");
+
+    if (!leaseId || !amount || !billingMonth || !paymentMethod) {
+        message.textContent = "Please complete all required fields.";
+        message.style.color = "red";
+        return;
+    }
+
+    if (!confirm("Are you sure you want to submit this rental payment?")) {
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Submitting...";
+
+    try {
+        const response = await fetch(`${API}/payments`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({
+                leaseId,
+                amount,
+                billingMonth,
+                paymentMethod,
+                transactionId
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Payment submission failed");
+        }
+
+        message.textContent = data.message || "Payment submitted successfully!";
+        message.style.color = "green";
+
+        document.getElementById("paymentForm").reset();
+        setCurrentBillingMonth();
+        document.getElementById("paymentAmount").value = "";
+
+        await loadPaymentHistory();
+        await loadDueReminders();
+
+    } catch (error) {
+        console.error(error);
+        message.textContent = error.message;
+        message.style.color = "red";
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "Submit Payment";
+    }
+});
+
+// SET CURRENT BILLING MONTH
+
+function setCurrentBillingMonth() {
+    const now = new Date();
+
+    document.getElementById("billingMonth").value =
+        `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+}
+
+// LOAD PAYMENT HISTORY
+
+async function loadPaymentHistory() {
+
+    const tbody = document.getElementById("paymentHistoryBody");
+    tbody.innerHTML =
+        '<tr><td colspan="6">Loading payment history...</td></tr>';
+
+    try {
+        const response = await fetch(`${API}/payments/my-payments`, {
+            headers: { Authorization: `Bearer ${token}` }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Failed to load payment history");
+        }
+
+        const payments = data.payments || [];
+        tbody.innerHTML = "";
+
+        if (!payments.length) {
+            tbody.innerHTML =
+                '<tr><td colspan="6">No payment records found.</td></tr>';
+            return;
+        }
+
+        payments.forEach(payment => {
+
+            const row = document.createElement("tr");
+
+            const values = [
+                payment.lease?.property?.title || "Unknown Property",
+                "৳" + Number(payment.amount || 0).toLocaleString(),
+                payment.billingMonth || "N/A",
+                formatDate(payment.paymentDate),
+                payment.paymentMethod || "N/A",
+                payment.status || "N/A"
+            ];
+
+            values.forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            tbody.appendChild(row);
+        });
+
+    } catch (error) {
+        console.error(error);
+        tbody.innerHTML = `<tr><td colspan="6">${error.message}</td></tr>`;
+    }
+}
+
+// LOAD APPROVED BROKERS
+
+async function loadApprovedBrokers() {
+
+    try {
+        const response = await fetch(`${API}/brokers/approved`, {
+            headers: { Authorization: `Bearer ${token}` }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Failed to load brokers");
+        }
+
+        approvedBrokers = data.brokers || [];
+
+    } catch (error) {
+        console.error("Broker Loading Error:", error);
+        approvedBrokers = [];
+    }
+}
+
+// APPLY FOR RENT
+
+async function applyForRent(propertyId, button, messageElement, brokerSelect) {
+
+    const brokerId = brokerSelect.value;
+
+    if (!brokerId) {
+        messageElement.textContent = "Please select an approved broker first.";
+        messageElement.style.color = "red";
+        return;
+    }
+
+    if (!confirm("Submit rental application with the selected broker?")) {
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Submitting...";
+
+    try {
+        const response = await fetch(`${API}/rental-applications`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({
+                propertyId,
+                brokerId,
+                message: "I am interested in renting this property."
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Application failed");
+        }
+
+        messageElement.textContent = "Application submitted successfully!";
+        messageElement.style.color = "green";
+        button.textContent = "Application Submitted";
+        brokerSelect.disabled = true;
+
+    } catch (error) {
+        console.error(error);
+        messageElement.textContent = error.message;
+        messageElement.style.color = "red";
+        button.disabled = false;
+        button.textContent = "Apply for Rent";
+    }
+}
+
+// ADD PROPERTY TO CART
+
+async function addToCart(propertyId, button) {
+
+    button.disabled = true;
+    button.textContent = "Adding...";
+
+    try {
+        const response = await fetch(`${API}/cart/add`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({ propertyId })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Could not add property to cart");
+        }
+
+        button.textContent = "✓ Added to Cart";
+
+        await loadMyCart();
+
+    } catch (error) {
+        alert(error.message);
+        button.textContent = "🛒 Add to Cart";
+        button.disabled = false;
+    }
+}
+
+// LOAD MY CART
+
+async function loadMyCart() {
+
+    const container = document.getElementById("myCartContainer");
+    const countElement = document.getElementById("cartCount");
+    const totalElement = document.getElementById("cartTotal");
+
+    try {
+        const response = await fetch(`${API}/cart/my`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Could not load cart");
+        }
+
+        const properties = (data.cart?.properties || [])
+            .filter(property => property && property._id);
+
+        countElement.textContent = properties.length;
+
+        const totalRent = properties.reduce(
+            (total, property) => total + Number(property.rent || 0),
+            0
+        );
+
+        totalElement.textContent = totalRent.toLocaleString();
+
+        container.innerHTML = "";
+
+        if (!properties.length) {
+            container.innerHTML = `
+                <div class="cart-empty">
+                    <h3>Your Cart is Empty</h3>
+                    <p>Add properties from the Available Properties section.</p>
+                </div>
+            `;
+            return;
+        }
+
+        properties.forEach(property => {
+
+            const card = document.createElement("div");
+            card.className = "property-card";
+
+            const image = document.createElement("img");
+            const imagePath = property.images?.[0];
+
+            if (imagePath) {
+                image.src = imagePath.startsWith("http")
+                    ? imagePath
+                    : SERVER_URL + imagePath;
+
+                image.alt = property.title || "Property image";
+
+                image.onerror = function() {
+                    image.style.display = "none";
+                };
+            } else {
+                image.style.display = "none";
+            }
+
+            const title = document.createElement("h3");
+            title.textContent = property.title || "Property";
+
+            const address = document.createElement("p");
+            address.textContent = "Address: " + (property.address || "N/A");
+
+            const rent = document.createElement("p");
+            rent.className = "rent-price";
+            rent.textContent =
+                "Monthly Rent: ৳" +
+                Number(property.rent || 0).toLocaleString();
+
+            const status = document.createElement("p");
+            status.textContent = "Status: " + (property.status || "N/A");
+
+            const brokerLabel = document.createElement("label");
+            brokerLabel.className = "broker-label";
+            brokerLabel.textContent = "Choose Your Broker *";
+
+            const brokerSelect = document.createElement("select");
+            brokerSelect.className = "broker-select";
+            brokerSelect.required = true;
+
+            const defaultOption = document.createElement("option");
+            defaultOption.value = "";
+            defaultOption.textContent = "Select an approved broker";
+            defaultOption.disabled = true;
+            defaultOption.selected = true;
+
+            brokerSelect.appendChild(defaultOption);
+
+            approvedBrokers.forEach(broker => {
+                const option = document.createElement("option");
+                option.value = broker._id;
+
+                option.textContent =
+                    `${broker.user?.name || "Broker"} | ` +
+                    `${broker.phone || "Phone unavailable"} | ` +
+                    `${Number(broker.commissionRate || 0)}% commission`;
+
+                brokerSelect.appendChild(option);
+            });
+
+            const applyButton = document.createElement("button");
+            applyButton.className = "apply-button";
+            applyButton.textContent = "Apply for Rent";
+
+            const applyMessage = document.createElement("p");
+            applyMessage.className = "application-message";
+
+            if (!approvedBrokers.length) {
+                applyButton.disabled = true;
+                applyButton.textContent = "No Approved Broker";
+            }
+
+            applyButton.onclick = function() {
+                applyForRent(
+                    property._id,
+                    applyButton,
+                    applyMessage,
+                    brokerSelect
+                );
+            };
+
+            const removeButton = document.createElement("button");
+            removeButton.className = "remove-cart-button";
+            removeButton.textContent = "Remove from Cart";
+
+            removeButton.onclick = function() {
+                removeFromCart(property._id, removeButton);
+            };
+
+            card.append(
+                image,
+                title,
+                address,
+                rent,
+                status,
+                brokerLabel,
+                brokerSelect,
+                applyButton,
+                applyMessage,
+                removeButton
+            );
+
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        console.error("Cart Loading Error:", error);
+        container.innerHTML =
+            `<p class="error-message">${error.message}</p>`;
+    }
+}
+
+// REMOVE PROPERTY FROM CART
+
+async function removeFromCart(propertyId, button) {
+
+    if (!confirm("Are you sure you want to remove this property from your cart?")) {
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Removing...";
+
+    try {
+        const response = await fetch(
+            `${API}/cart/remove/${propertyId}`,
+            {
+                method: "DELETE",
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Could not remove property");
+        }
+
+        await loadMyCart();
+        await loadProperties();
+
+    } catch (error) {
+        alert(error.message);
+        button.disabled = false;
+        button.textContent = "Remove from Cart";
+    }
+}
+
+// LOAD PROPERTY COMMENTS
+
+async function loadPropertyComments(propertyId, listElement) {
+
+    listElement.innerHTML =
+        '<p class="comment-empty">Loading comments...</p>';
+
+    try {
+        const response = await fetch(`${API}/comments/${propertyId}`);
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Could not load comments.");
+        }
+
+        const comments = data.comments || [];
+        listElement.innerHTML = "";
+
+        if (!comments.length) {
+            listElement.innerHTML =
+                '<p class="comment-empty">No comments yet. Be the first to share feedback!</p>';
+            return;
+        }
+
+        comments.forEach(item => {
+
+            const commentCard = document.createElement("div");
+            commentCard.className = "comment-item";
+
+            const author = document.createElement("strong");
+            author.className = "comment-author";
+            author.textContent = item.tenant?.name || "Tenant";
+
+            const body = document.createElement("p");
+            body.textContent = item.comment || "";
+            body.style.margin = "0";
+
+            const date = document.createElement("small");
+            date.className = "comment-date";
+            date.textContent = item.createdAt
+                ? new Date(item.createdAt).toLocaleDateString("en-GB")
+                : "";
+
+            commentCard.append(author, body, date);
+            listElement.appendChild(commentCard);
+        });
+
+    } catch (error) {
+        console.error("Comment Loading Error:", error);
+        listElement.innerHTML =
+            '<p class="comment-empty">Unable to load comments right now.</p>';
+    }
+}
+
+// SUBMIT PROPERTY COMMENT
+
+async function submitPropertyComment(
+    propertyId,
+    textarea,
+    button,
+    message,
+    listElement
+) {
+
+    const comment = textarea.value.trim();
+
+    if (!comment) {
+        message.textContent = "Please write a comment first.";
+        message.style.color = "red";
+        return;
+    }
+
+    if (comment.length > 1000) {
+        message.textContent = "Comment cannot exceed 1000 characters.";
+        message.style.color = "red";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Sharing...";
+
+    try {
+        const response = await fetch(`${API}/comments`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({
+                propertyId,
+                comment
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Could not share your comment.");
+        }
+
+        textarea.value = "";
+        message.textContent = data.message || "Comment shared successfully!";
+        message.style.color = "green";
+
+        await loadPropertyComments(propertyId, listElement);
+
+    } catch (error) {
+        console.error("Comment Submission Error:", error);
+        message.textContent = error.message;
+        message.style.color = "red";
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "Share Comment";
+    }
+}
+
+// LOAD MY LEASED PROPERTIES FOR REVIEWS
+
+async function loadLeasedPropertiesForReviews() {
+
+    const container = document.getElementById("leasedPropertiesForReviews");
+    container.innerHTML = "<p>Loading your leased properties...</p>";
+
+    const leasedProperties = allTenantLeases.filter(lease =>
+        ["Active", "Completed"].includes(lease.status) &&
+        lease.property &&
+        typeof lease.property === "object"
+    );
+
+    const uniqueProperties = [];
+    const seenIds = new Set();
+
+    leasedProperties.forEach(lease => {
+
+        const property = lease.property;
+        const propertyId = String(property._id);
+
+        if (!seenIds.has(propertyId)) {
+            seenIds.add(propertyId);
+            uniqueProperties.push(property);
+        }
+    });
+
+    container.innerHTML = "";
+
+    if (!uniqueProperties.length) {
+        container.innerHTML =
+            "<p>You have no active or completed leased properties yet.</p>";
+        return;
+    }
+
+    uniqueProperties.forEach(property => {
+
+        const card = document.createElement("div");
+        card.className = "property-card";
+
+        const title = document.createElement("h3");
+        title.textContent = property.title || "Leased Property";
+
+        const address = document.createElement("p");
+        address.textContent = "Address: " + (property.address || "N/A");
+
+        const rent = document.createElement("p");
+        rent.className = "rent-price";
+        rent.textContent =
+            "Rent: ৳" + Number(property.rent || 0).toLocaleString();
+
+        const commentsSection = document.createElement("div");
+        commentsSection.className = "comments-section";
+
+        const heading = document.createElement("h4");
+        heading.textContent = "💬 Property Reviews";
+
+        const commentsList = document.createElement("div");
+        commentsList.className = "comment-list";
+
+        const form = document.createElement("div");
+        form.className = "comment-form";
+
+        const textarea = document.createElement("textarea");
+        textarea.maxLength = 1000;
+        textarea.placeholder =
+            "Share your experience with this property...";
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "comment-submit";
+        button.textContent = "Share Comment";
+
+        const message = document.createElement("p");
+        message.className = "comment-message";
+
+        button.onclick = function() {
+            submitPropertyComment(
+                property._id,
+                textarea,
+                button,
+                message,
+                commentsList
+            );
+        };
+
+        form.append(textarea, button, message);
+
+        commentsSection.append(heading, commentsList, form);
+
+        card.append(title, address, rent, commentsSection);
+        container.appendChild(card);
+
+        loadPropertyComments(property._id, commentsList);
+    });
+}
+
+// ================= LEASE AGREEMENTS =================
+
+// LOAD MY AGREEMENTS
+
+async function loadMyAgreements() {
+
+    const container = document.getElementById("myAgreementsContainer");
+
+    container.innerHTML = "<p>Loading your lease agreements...</p>";
+
+    try {
+        const response = await fetch(`${API}/agreements/my`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Could not load agreements.");
+        }
+
+        const agreements = data.agreements || [];
+
+        container.innerHTML = "";
+
+        if (!agreements.length) {
+            container.innerHTML = `
+                <div class="cart-empty">
+                    <h3>📄 No Lease Agreement Found</h3>
+                    <p>Your agreement will appear here after your rental application is approved and an agreement is generated.</p>
+                </div>
+            `;
+            return;
+        }
+
+        agreements.forEach(agreement => {
+
+            const card = document.createElement("div");
+            card.className = "agreement-card";
+
+            const heading = document.createElement("h3");
+            heading.textContent = "📄 " + (agreement.agreementNumber || "Lease Agreement");
+
+            const status = document.createElement("span");
+            status.className = "agreement-status";
+
+            if (agreement.status === "Signed") {
+                status.classList.add("signed");
+            } else if (agreement.status === "Cancelled") {
+                status.classList.add("cancelled");
+            }
+
+            status.textContent = agreement.status || "Pending";
+
+            const property = document.createElement("p");
+            property.textContent =
+                "Property: " + (agreement.property?.title || "N/A");
+
+            const address = document.createElement("p");
+            address.textContent =
+                "Address: " + (agreement.property?.address || "N/A");
+
+            const landlord = document.createElement("p");
+            landlord.textContent =
+                "Landlord: " + (agreement.landlord?.name || "N/A");
+
+            const rent = document.createElement("p");
+            rent.textContent =
+                "Monthly Rent: ৳" +
+                Number(agreement.monthlyRent || 0).toLocaleString();
+
+            const deposit = document.createElement("p");
+            deposit.textContent =
+                "Security Deposit: ৳" +
+                Number(agreement.securityDeposit || 0).toLocaleString();
+
+            const startDate = document.createElement("p");
+            startDate.textContent =
+                "Start Date: " + formatDate(agreement.startDate);
+
+            const endDate = document.createElement("p");
+            endDate.textContent =
+                "End Date: " + formatDate(agreement.endDate);
+
+            const termsBox = document.createElement("div");
+            termsBox.className = "agreement-terms";
+
+            const termsHeading = document.createElement("h4");
+            termsHeading.textContent = "Terms & Conditions";
+
+            const termsList = document.createElement("ol");
+
+            (agreement.termsAndConditions || []).forEach(term => {
+                const li = document.createElement("li");
+                li.textContent = term;
+                termsList.appendChild(li);
+            });
+
+            termsBox.append(termsHeading, termsList);
+
+            const tenantSignatureInfo = document.createElement("p");
+            tenantSignatureInfo.textContent =
+                "Tenant Signature: " +
+                (agreement.tenantSignature || "Not signed yet");
+
+            const landlordSignatureInfo = document.createElement("p");
+            landlordSignatureInfo.textContent =
+                "Landlord Signature: " +
+                (agreement.landlordSignature || "Not signed yet");
+
+            const signatureLabel = document.createElement("label");
+            signatureLabel.className = "broker-label";
+            signatureLabel.textContent = "Your Full Name (Signature)";
+
+            const signatureInput = document.createElement("input");
+            signatureInput.type = "text";
+            signatureInput.className = "signature-input";
+            signatureInput.placeholder = "Enter your full name";
+            signatureInput.maxLength = 100;
+
+            const signButton = document.createElement("button");
+            signButton.className = "agreement-button";
+            signButton.textContent = "✍ Sign Agreement";
+
+            const signMessage = document.createElement("p");
+            signMessage.className = "agreement-message";
+
+            if (agreement.tenantSignature) {
+                signatureInput.value = agreement.tenantSignature;
+                signatureInput.disabled = true;
+                signButton.disabled = true;
+                signButton.textContent = "✓ Already Signed";
+            }
+
+            if (agreement.status === "Cancelled") {
+                signatureInput.disabled = true;
+                signButton.disabled = true;
+                signButton.textContent = "Agreement Cancelled";
+            }
+
+            signButton.onclick = function() {
+                signAgreement(
+                    agreement._id,
+                    signatureInput,
+                    signButton,
+                    signMessage
+                );
+            };
+
+            const downloadButton = document.createElement("button");
+            downloadButton.className = "agreement-button";
+            downloadButton.textContent = "⬇ Download Agreement PDF";
+
+            downloadButton.onclick = function() {
+                downloadAgreementPDF(agreement._id, downloadButton);
+            };
+
+            card.append(
+                heading,
+                status,
+                property,
+                address,
+                landlord,
+                rent,
+                deposit,
+                startDate,
+                endDate,
+                termsBox,
+                tenantSignatureInfo,
+                landlordSignatureInfo,
+                signatureLabel,
+                signatureInput,
+                signButton,
+                signMessage,
+                downloadButton
+            );
+
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        console.error("Agreement Loading Error:", error);
+
+        container.innerHTML =
+            `<p class="error-message">${error.message}</p>`;
+    }
+}
+
+// TENANT SIGN AGREEMENT
+
+async function signAgreement(agreementId, input, button, message) {
+
+    const signature = input.value.trim();
+
+    if (!signature) {
+        message.textContent = "Please enter your full name.";
+        message.style.color = "red";
+        return;
+    }
+
+    if (!confirm("Are you sure you want to sign this agreement?")) {
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Signing...";
+
+    try {
+        const response = await fetch(
+            `${API}/agreements/${agreementId}/sign`,
+            {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify({ signature })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Could not sign agreement.");
+        }
+
+        message.textContent =
+            data.message || "Agreement signed successfully!";
+
+        message.style.color = "green";
+
+        await loadMyAgreements();
+
+    } catch (error) {
+        console.error(error);
+
+        message.textContent = error.message;
+        message.style.color = "red";
+
+        button.disabled = false;
+        button.textContent = "✍ Sign Agreement";
+    }
+}
+
+// DOWNLOAD AGREEMENT PDF
+
+async function downloadAgreementPDF(agreementId, button) {
+
+    button.disabled = true;
+    button.textContent = "Preparing PDF...";
+
+    try {
+        const response = await fetch(
+            `${API}/agreements/${agreementId}/pdf`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        );
+
+        if (!response.ok) {
+            let errorMessage = "Could not download agreement PDF.";
+
+            try {
+                const data = await response.json();
+                errorMessage = data.message || errorMessage;
+            } catch (e) {}
+
+            throw new Error(errorMessage);
+        }
+
+        const blob = await response.blob();
+
+        const url = window.URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `Lease-Agreement-${agreementId}.pdf`;
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        window.URL.revokeObjectURL(url);
+
+    } catch (error) {
+        console.error(error);
+        alert(error.message);
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "⬇ Download Agreement PDF";
+    }
+}
+
+// LOAD AVAILABLE PROPERTIES
+
+async function loadProperties() {
+
+    const container = document.getElementById("availableProperties");
+    container.innerHTML = "<p>Loading properties...</p>";
+
+    try {
+        const response = await fetch(`${API}/properties`);
+
+        if (!response.ok) {
+            throw new Error("Failed to load properties");
+        }
+
+        const result = await response.json();
+
+        const properties = Array.isArray(result)
+            ? result
+            : result.properties || [];
+
+        container.innerHTML = "";
+
+        if (!properties.length) {
+            container.innerHTML = "<p>No available properties currently.</p>";
+            return;
+        }
+
+        properties.forEach(property => {
+
+            const card = document.createElement("div");
+            card.className = "property-card";
+
+            const image = document.createElement("img");
+            const imagePath = property.images?.[0];
+
+            if (imagePath) {
+                image.src = imagePath.startsWith("http")
+                    ? imagePath
+                    : SERVER_URL + imagePath;
+
+                image.alt = property.title || "Property image";
+
+                image.onerror = function() {
+                    image.style.display = "none";
+                };
+            } else {
+                image.alt = "No image available";
+                image.style.display = "none";
+            }
+
+            const title = document.createElement("h3");
+            title.textContent = property.title || "Property";
+
+            const address = document.createElement("p");
+            address.textContent = "Address: " + (property.address || "N/A");
+
+            const rent = document.createElement("p");
+            rent.className = "rent-price";
+            rent.textContent =
+                "Rent: ৳" + Number(property.rent || 0).toLocaleString();
+
+            const type = document.createElement("p");
+            type.textContent =
+                "Property Type: " + (property.propertyType || "N/A");
+
+            const rooms = document.createElement("p");
+            rooms.textContent =
+                `Bedrooms: ${property.bedrooms ?? 0} | Bathrooms: ${property.bathrooms ?? 0}`;
+
+            const description = document.createElement("p");
+            description.textContent =
+                property.description || "No description available.";
+
+            // ADD TO CART BUTTON
+
+            const addCartButton = document.createElement("button");
+            addCartButton.className = "cart-button";
+            addCartButton.textContent = "🛒 Add to Cart";
+
+            addCartButton.onclick = function() {
+                addToCart(property._id, addCartButton);
+            };
+
+            const brokerLabel = document.createElement("label");
+            brokerLabel.className = "broker-label";
+            brokerLabel.textContent = "Choose Your Broker *";
+
+            const brokerSelect = document.createElement("select");
+            brokerSelect.className = "broker-select";
+            brokerSelect.required = true;
+
+            const defaultOption = document.createElement("option");
+            defaultOption.value = "";
+            defaultOption.textContent = "Select an approved broker";
+            defaultOption.disabled = true;
+            defaultOption.selected = true;
+
+            brokerSelect.appendChild(defaultOption);
+
+            approvedBrokers.forEach(broker => {
+
+                const option = document.createElement("option");
+                option.value = broker._id;
+
+                const brokerName = broker.user?.name || "Broker";
+                const phone = broker.phone || "Phone unavailable";
+                const rate = Number(broker.commissionRate || 0);
+
+                option.textContent =
+                    `${brokerName} | ${phone} | ${rate}% one-time commission`;
+
+                brokerSelect.appendChild(option);
+            });
+
+            const brokerInfo = document.createElement("p");
+            brokerInfo.className = "broker-info";
+            brokerInfo.textContent =
+                "Choose one approved broker. Commission is calculated once from the first month's rent.";
+
+            const brokerDetails = document.createElement("div");
+            brokerDetails.className = "broker-details";
+            brokerDetails.textContent =
+                "Commission is a one-time charge based on the first month's rent, not a monthly recurring charge.";
+
+            const message = document.createElement("p");
+            message.className = "application-message";
+
+            const button = document.createElement("button");
+            button.className = "apply-button";
+            button.textContent = "Apply for Rent";
+
+            if (!approvedBrokers.length) {
+                button.disabled = true;
+                button.textContent = "No Approved Broker";
+                brokerInfo.textContent =
+                    "No approved brokers are currently available.";
+            }
+
+            button.onclick = function() {
+                applyForRent(
+                    property._id,
+                    button,
+                    message,
+                    brokerSelect
+                );
+            };
+
+            card.append(
+                image,
+                title,
+                address,
+                rent,
+                type,
+                rooms,
+                description,
+                addCartButton,
+                brokerLabel,
+                brokerSelect,
+                brokerInfo,
+                brokerDetails,
+                button,
+                message
+            );
+
+            // PUBLIC PROPERTY COMMENTS
+
+            const commentsSection = document.createElement("div");
+            commentsSection.className = "comments-section";
+
+            const commentsHeading = document.createElement("h4");
+            commentsHeading.textContent = "💬 Property Comments & Reviews";
+
+            const commentsList = document.createElement("div");
+            commentsList.className = "comment-list";
+
+            const permissionNote = document.createElement("p");
+            permissionNote.className = "comment-empty";
+            permissionNote.textContent =
+                "Review access is available to tenants who have leased this property.";
+
+            commentsSection.append(
+                commentsHeading,
+                commentsList,
+                permissionNote
+            );
+
+            card.appendChild(commentsSection);
+            container.appendChild(card);
+
+            loadPropertyComments(property._id, commentsList);
+        });
+
+    } catch (error) {
+        console.error("Property Loading Error:", error);
+        container.innerHTML =
+            "<p>Unable to load properties. Please check your backend server.</p>";
+    }
+}
+
+// INITIAL LOAD
+
+async function initializeDashboard() {
+
+    if (!token || !user || user.role !== "tenant") {
+        return;
+    }
+
+    setCurrentBillingMonth();
+
+    await loadDueReminders();
+
+    await loadTenantLeases();
+
+    await loadLeasedPropertiesForReviews();
+
+    await loadPaymentHistory();
+
+    await loadApprovedBrokers();
+
+    await loadMyAgreements();
+
+    await loadMyCart();
+
+    await loadProperties();
+}
+
+initializeDashboard();
+
+</script>
+
+</body>
+</html>

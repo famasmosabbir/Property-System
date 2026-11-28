@@ -6,7 +6,8 @@ const Lease = require("../models/Lease");
 const Property = require("../models/Property");
 const { protect, authorize } = require("../middleware/authMiddleware");
 
-// CREATE LEASE REQUEST
+// ================= CREATE LEASE REQUEST =================
+
 router.post("/", protect, authorize("tenant"), async (req, res) => {
     try {
         const { propertyId, startDate, endDate } = req.body;
@@ -74,7 +75,35 @@ router.post("/", protect, authorize("tenant"), async (req, res) => {
     }
 });
 
-// VIEW MY LEASES
+
+// ================= ADMIN: VIEW ALL LEASES =================
+
+router.get("/", protect, authorize("admin"), async (req, res) => {
+    try {
+        const leases = await Lease.find()
+            .populate("property", "title address rent status")
+            .populate("tenant", "name email")
+            .populate("landlord", "name email")
+            .sort({ createdAt: -1 });
+
+        res.status(200).json({
+            success: true,
+            count: leases.length,
+            leases
+        });
+
+    } catch (error) {
+        console.error("Admin lease fetch error:", error.message);
+
+        res.status(500).json({
+            message: "Failed to fetch all leases"
+        });
+    }
+});
+
+
+// ================= VIEW MY LEASES =================
+
 router.get("/my-leases", protect, async (req, res) => {
     try {
         const filter = req.user.role === "tenant"
@@ -99,7 +128,9 @@ router.get("/my-leases", protect, async (req, res) => {
     }
 });
 
-// APPROVE OR REJECT LEASE
+
+// ================= LANDLORD: APPROVE OR REJECT LEASE =================
+
 router.patch("/:id/status", protect, authorize("landlord"), async (req, res) => {
     try {
         const { status } = req.body;
@@ -153,10 +184,98 @@ router.patch("/:id/status", protect, authorize("landlord"), async (req, res) => 
 
     } catch (error) {
         console.error("Lease update error:", error.message);
+
         res.status(500).json({
             message: "Failed to update lease"
         });
     }
 });
+
+
+// ================= ADMIN: UPDATE LEASE STATUS =================
+
+router.patch("/:id/admin-status", protect, authorize("admin"), async (req, res) => {
+    try {
+        const { status } = req.body;
+
+        const allowedStatuses = [
+            "Approved",
+            "Active",
+            "Completed",
+            "Rejected"
+        ];
+
+        if (!allowedStatuses.includes(status)) {
+            return res.status(400).json({
+                message: "Invalid lease status"
+            });
+        }
+
+        const lease = await Lease.findById(req.params.id);
+
+        if (!lease) {
+            return res.status(404).json({
+                message: "Lease not found"
+            });
+        }
+
+        const property = await Property.findById(lease.property);
+
+        if (!property) {
+            return res.status(404).json({
+                message: "Related property not found"
+            });
+        }
+
+        // Prevent two approved/active leases for the same property
+        if (["Approved", "Active"].includes(status)) {
+            const existingLease = await Lease.findOne({
+                _id: { $ne: lease._id },
+                property: lease.property,
+                status: { $in: ["Approved", "Active"] }
+            });
+
+            if (existingLease) {
+                return res.status(409).json({
+                    message: "Another approved or active lease already exists for this property"
+                });
+            }
+
+            property.status = "Rented";
+            await property.save();
+        }
+
+        lease.status = status;
+        await lease.save();
+
+        // Make property available if no other approved/active lease exists
+        if (["Completed", "Rejected"].includes(status)) {
+            const otherActiveLease = await Lease.findOne({
+                _id: { $ne: lease._id },
+                property: lease.property,
+                status: { $in: ["Approved", "Active"] }
+            });
+
+            if (!otherActiveLease) {
+                property.status = "Available";
+                await property.save();
+            }
+        }
+
+        res.status(200).json({
+            success: true,
+            message: `Lease status updated to ${status}`,
+            lease
+        });
+
+    } catch (error) {
+        console.error("Admin lease update error:", error.message);
+
+        res.status(500).json({
+            message: "Failed to update lease status"
+        });
+    }
+});
+
 
 module.exports = router;

@@ -21,6 +21,13 @@ const leaseSchema = new mongoose.Schema({
         required: true
     },
 
+    // Broker who referred this rental
+    broker: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Broker",
+        default: null
+    },
+
     startDate: {
         type: Date,
         required: true

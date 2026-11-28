@@ -1,0 +1,942 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard | Property Ecosystem</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f1f5f9;color:#1e293b}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:250px;background:#14213d;color:white;padding:25px 18px;flex-shrink:0}
+.sidebar h2{margin-bottom:30px;font-size:21px}
+.sidebar a{display:block;color:#dbeafe;text-decoration:none;padding:13px;margin:8px 0;border-radius:8px;cursor:pointer}
+.sidebar a:hover,.sidebar a.active{background:#2563eb;color:white}
+.main{flex:1;padding:30px;min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;margin-bottom:30px}
+.topbar h1{font-size:28px;margin-bottom:8px}
+button{border:none;padding:10px 14px;border-radius:7px;cursor:pointer;color:white;background:#2563eb;margin:2px}
+button:hover{opacity:.85}
+.approve{background:#16a34a}
+.reject,.logout{background:#dc2626}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px;margin-bottom:25px}
+.card,.panel{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 12px #0000000b}
+.card p{color:#64748b;margin-bottom:12px}
+.card h2{font-size:27px;color:#2563eb}
+.panel{margin-bottom:22px;overflow-x:auto}
+.panel h2{margin-bottom:20px}
+table{width:100%;border-collapse:collapse;min-width:750px}
+th,td{padding:13px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top}
+th{background:#f8fafc}
+.status{display:inline-block;padding:6px 10px;border-radius:5px;background:#fef3c7;color:#92400e;font-size:13px}
+.status.completed,.status.approved,.status.active{background:#dcfce7;color:#166534}
+.status.failed,.status.rejected,.status.terminated{background:#fee2e2;color:#991b1b}
+.hidden{display:none}
+.message{margin:15px 0;color:#2563eb;font-weight:500}
+select,input{padding:10px;border:1px solid #cbd5e1;border-radius:7px}
+.small-text{color:#64748b;font-size:13px}
+.cart-property{padding:12px 0;border-bottom:1px solid #e2e8f0}
+.cart-property:last-child{border-bottom:none}
+.cart-total{color:#166534;font-weight:bold}
+
+/* Detailed Cart Property Cards */
+.cart-property-card{
+    border:1px solid #e2e8f0;
+    border-radius:10px;
+    padding:13px;
+    margin-bottom:12px;
+    min-width:260px;
+    background:#fff;
+}
+.cart-property-card:last-child{margin-bottom:0}
+.cart-property-image{
+    width:100%;
+    height:150px;
+    object-fit:cover;
+    border-radius:8px;
+    margin-bottom:10px;
+    background:#e2e8f0;
+}
+.cart-property-card h3{font-size:16px;margin-bottom:7px;color:#1e293b}
+.cart-property-card p{font-size:13px;color:#64748b;margin:5px 0;line-height:1.5}
+.cart-property-card .rent{font-weight:bold;color:#15803d;font-size:15px}
+.cart-property-card details{margin-top:10px;border-top:1px solid #e2e8f0;padding-top:9px}
+.cart-property-card summary{cursor:pointer;color:#2563eb;font-weight:bold;font-size:13px}
+.cart-details{margin-top:10px;background:#f8fafc;padding:10px;border-radius:7px}
+.cart-details p{overflow-wrap:anywhere}
+.cart-tenant{font-weight:bold}
+.cart-count{font-weight:bold;color:#2563eb}
+@media(max-width:700px){
+    .layout{flex-direction:column}
+    .sidebar{width:100%}
+    .sidebar a{display:inline-block}
+    .main{padding:18px}
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+    <h2>🏠 Property Admin</h2>
+    <a class="active" onclick="showSection('overview',this)">📊 Dashboard</a>
+    <a onclick="showSection('properties',this)">🏘️ Pending Properties</a>
+    <a onclick="showSection('users',this)">👥 User Management</a>
+    <a onclick="showSection('brokers',this)">🤝 Broker Management</a>
+    <a onclick="showSection('leases',this)">📄 Lease Management</a>
+    <a onclick="showSection('reviews',this)">⭐ Review Management</a>
+    <a onclick="showSection('payments',this)">💳 Payment Management</a>
+    <a onclick="showSection('carts',this)">🛒 Tenant Cart Management</a>
+    <a onclick="showSection('reports',this)">📈 Reports</a>
+    <a onclick="logout()">🚪 Logout</a>
+</aside>
+
+<main class="main">
+<div class="topbar">
+    <div>
+        <h1>Admin Dashboard</h1>
+        <p>Property Leasing & Maintenance Ecosystem</p>
+    </div>
+    <button onclick="refreshCurrentSection()">↻ Refresh</button>
+</div>
+
+<div id="message" class="message"></div>
+
+<!-- DASHBOARD -->
+<section id="overview">
+    <div class="cards">
+        <div class="card"><p>Pending Properties</p><h2 id="pendingCount">0</h2></div>
+        <div class="card"><p>Administrator</p><h2 style="font-size:20px">Active</h2></div>
+        <div class="card"><p>System Status</p><h2 style="font-size:20px">Online</h2></div>
+    </div>
+    <div class="panel">
+        <h2>Welcome, Administrator!</h2>
+        <p>Manage properties, users, brokers and monitor your ecosystem.</p><br>
+        <button onclick="showSectionById('properties')">Review Properties</button>
+        <button onclick="showSectionById('brokers')">Manage Brokers</button>
+        <button onclick="showSectionById('leases')">Manage Leases</button>
+        <button onclick="showSectionById('users')">View Users</button>
+        <button onclick="showSectionById('reviews')">View Reviews</button>
+        <button onclick="showSectionById('carts')">View Tenant Carts</button>
+    </div>
+</section>
+
+<!-- PENDING PROPERTIES -->
+<section id="properties" class="hidden">
+    <div class="panel">
+        <h2>Pending Property Approvals</h2>
+        <button onclick="loadPending()">↻ Load Properties</button>
+        <div id="propertyList" style="margin-top:20px">Click Load Properties to view submissions.</div>
+    </div>
+</section>
+
+<!-- USER MANAGEMENT -->
+<section id="users" class="hidden">
+    <div class="cards">
+        <div class="card"><p>Total Users</p><h2 id="totalUsers">0</h2></div>
+        <div class="card"><p>Tenants</p><h2 id="totalTenants">0</h2></div>
+        <div class="card"><p>Landlords</p><h2 id="totalLandlords">0</h2></div>
+        <div class="card"><p>Brokers</p><h2 id="totalBrokers">0</h2></div>
+    </div>
+    <div class="panel">
+        <h2>Registered Users</h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px">
+            <input type="search" id="userSearch" placeholder="Search name, email or role..." oninput="filterUsers()" style="flex:1;min-width:220px">
+            <button onclick="loadUsers()">↻ Refresh Users</button>
+        </div>
+        <div id="usersMessage" class="message"></div>
+        <div style="overflow-x:auto">
+            <table>
+                <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Role</th></tr></thead>
+                <tbody id="usersTableBody"><tr><td colspan="4">Click Refresh Users to load users.</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- BROKER MANAGEMENT -->
+<section id="brokers" class="hidden">
+    <div class="cards">
+        <div class="card"><p>Total Brokers</p><h2 id="brokerTotal">0</h2></div>
+        <div class="card"><p>Pending Brokers</p><h2 id="brokerPending">0</h2></div>
+        <div class="card"><p>Approved Brokers</p><h2 id="brokerApproved">0</h2></div>
+        <div class="card"><p>Rejected Brokers</p><h2 id="brokerRejected">0</h2></div>
+    </div>
+    <div class="panel">
+        <h2>🤝 Broker Management</h2>
+        <p class="small-text">Review broker applications, approve or reject accounts and manage commission rates.</p><br>
+        <button onclick="loadBrokers()">↻ Refresh Brokers</button>
+        <div id="brokerMessage" class="message"></div>
+        <div style="overflow-x:auto;margin-top:15px">
+            <table>
+                <thead><tr><th>#</th><th>Broker Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Commission Rate</th><th>Total Commission</th><th>Actions</th></tr></thead>
+                <tbody id="brokerTableBody"><tr><td colspan="8">Click Refresh Brokers to load data.</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- LEASE MANAGEMENT -->
+<section id="leases" class="hidden">
+    <div class="cards">
+        <div class="card"><p>Total Leases</p><h2 id="totalLeases">0</h2></div>
+        <div class="card"><p>Pending Leases</p><h2 id="pendingLeases">0</h2></div>
+        <div class="card"><p>Active Leases</p><h2 id="activeLeases">0</h2></div>
+        <div class="card"><p>Completed Leases</p><h2 id="completedLeases">0</h2></div>
+    </div>
+    <div class="panel">
+        <h2>📄 Lease Management</h2>
+        <p class="small-text">View and manage tenant lease requests and agreements.</p><br>
+        <button onclick="loadLeases()">↻ Refresh Leases</button>
+        <input type="search" id="leaseSearch" placeholder="Search tenant or property..." oninput="filterLeases()" style="margin:10px;min-width:220px">
+        <div id="leaseMessage" class="message"></div>
+        <div style="overflow-x:auto">
+            <table>
+                <thead><tr><th>#</th><th>Property</th><th>Tenant</th><th>Landlord</th><th>Start Date</th><th>End Date</th><th>Monthly Rent</th><th>Status</th><th>Update Status</th></tr></thead>
+                <tbody id="leaseTableBody"><tr><td colspan="9">Click Refresh Leases to load records.</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- REVIEW MANAGEMENT -->
+<section id="reviews" class="hidden">
+    <div class="cards"><div class="card"><p>Total Reviews</p><h2 id="totalReviews">0</h2></div></div>
+    <div class="panel">
+        <h2>⭐ Review Management</h2>
+        <p class="small-text">View all property reviews and remove inappropriate reviews.</p><br>
+        <button onclick="loadReviews()">↻ Refresh Reviews</button>
+        <div id="reviewMessage" class="message"></div>
+        <div style="overflow-x:auto">
+            <table>
+                <thead><tr><th>#</th><th>Property</th><th>Tenant</th><th>Review</th><th>Date</th><th>Action</th></tr></thead>
+                <tbody id="reviewTableBody"><tr><td colspan="6">Click Refresh Reviews to load reviews.</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- PAYMENT MANAGEMENT -->
+<section id="payments" class="hidden">
+    <div class="cards">
+        <div class="card"><p>Total Payment Records</p><h2 id="totalPayments">0</h2></div>
+        <div class="card"><p>Completed Payments</p><h2 id="completedPayments">0</h2></div>
+        <div class="card"><p>Total Collected</p><h2 id="totalCollected">৳0</h2></div>
+    </div>
+    <div class="panel">
+        <h2>All Tenant Payment Records</h2>
+        <button onclick="loadPayments()">↻ Refresh Payments</button>
+        <div id="paymentList" style="margin-top:20px">Click Refresh Payments to load records.</div>
+    </div>
+</section>
+
+<!-- TENANT CART MANAGEMENT -->
+<section id="carts" class="hidden">
+    <div class="cards">
+        <div class="card"><p>Total Tenant Carts</p><h2 id="adminCartCount">0</h2></div>
+        <div class="card"><p>Total Selected Properties</p><h2 id="adminCartProperties">0</h2></div>
+        <div class="card"><p>Combined Monthly Rent</p><h2 id="adminCartRent">৳0</h2></div>
+    </div>
+
+    <div class="panel">
+        <h2>🛒 Tenant Cart Management</h2>
+        <p class="small-text">View detailed information about properties selected by tenants. Cart items are not confirmed rental bookings.</p><br>
+        <button onclick="loadAllCarts()">↻ Refresh Tenant Carts</button>
+        <div id="cartMessage" class="message"></div>
+
+        <div style="overflow-x:auto;margin-top:15px">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Tenant Name</th>
+                        <th>Tenant Email</th>
+                        <th>Selected Properties (Details)</th>
+                        <th>Property Count</th>
+                        <th>Total Monthly Rent</th>
+                        <th>Last Updated</th>
+                    </tr>
+                </thead>
+                <tbody id="adminCartTableBody">
+                    <tr><td colspan="7">Click Refresh Tenant Carts to load data.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- REPORTS -->
+<section id="reports" class="hidden">
+    <div class="panel">
+        <h2>Reports & Analytics</h2>
+        <p>Reports and analytics will be added in the next development stage.</p>
+    </div>
+</section>
+
+</main>
+</div>
+
+<script>
+const API = "http://localhost:3000/api";
+const SERVER_URL = "http://localhost:3000";
+const token = localStorage.getItem("token");
+
+let user = null;
+try {
+    user = JSON.parse(localStorage.getItem("user"));
+} catch(error) {
+    user = null;
+}
+
+if (!token || !user || String(user.role).toLowerCase() !== "admin") {
+    alert("Please login using your Admin account.");
+    window.location.href = "login.html";
+}
+
+const headers = {"Authorization":"Bearer " + token};
+
+function showSection(sectionId, element) {
+    document.querySelectorAll("main section").forEach(section => section.classList.add("hidden"));
+    document.getElementById(sectionId).classList.remove("hidden");
+
+    document.querySelectorAll(".sidebar a").forEach(link => link.classList.remove("active"));
+    if(element) element.classList.add("active");
+
+    if(sectionId === "properties") loadPending();
+    if(sectionId === "users") loadUsers();
+    if(sectionId === "brokers") loadBrokers();
+    if(sectionId === "leases") loadLeases();
+    if(sectionId === "reviews") loadReviews();
+    if(sectionId === "payments") loadPayments();
+    if(sectionId === "carts") loadAllCarts();
+}
+
+function showSectionById(sectionId) {
+    const links = document.querySelectorAll(".sidebar a");
+    const target = Array.from(links).find(link =>
+        link.getAttribute("onclick")?.includes("'" + sectionId + "'")
+    );
+    showSection(sectionId,target);
+}
+
+async function refreshCurrentSection() {
+    const activeSection = document.querySelector("main section:not(.hidden)");
+    if(!activeSection) return;
+
+    if(activeSection.id === "overview") {
+        await loadPending();
+        showMessage("Dashboard refreshed.");
+    } else if(activeSection.id === "properties") await loadPending();
+    else if(activeSection.id === "users") await loadUsers();
+    else if(activeSection.id === "brokers") await loadBrokers();
+    else if(activeSection.id === "leases") await loadLeases();
+    else if(activeSection.id === "reviews") await loadReviews();
+    else if(activeSection.id === "payments") await loadPayments();
+    else if(activeSection.id === "carts") await loadAllCarts();
+}
+
+async function loadDashboard() {
+    await loadPending();
+}
+
+// PENDING PROPERTIES
+async function loadPending() {
+    const list = document.getElementById("propertyList");
+    list.innerHTML = "Loading properties...";
+
+    try {
+        const response = await fetch(API + "/properties/admin/pending",{headers});
+        const data = await response.json();
+        if(!response.ok) throw new Error(data.message || "Could not load properties");
+
+        const properties = Array.isArray(data) ? data : data.properties || [];
+        document.getElementById("pendingCount").textContent = properties.length;
+
+        if(!properties.length) {
+            list.innerHTML = "<p>No pending properties found.</p>";
+            return;
+        }
+
+        let html = `<table><thead><tr><th>Property</th><th>Address</th><th>Rent</th><th>Status</th><th>Actions</th></tr></thead><tbody>`;
+        properties.forEach(property => {
+            html += `<tr>
+                <td>${escapeHTML(property.title)}</td>
+                <td>${escapeHTML(property.address)}</td>
+                <td>৳${escapeHTML(String(property.rent))}</td>
+                <td><span class="status">Pending</span></td>
+                <td>
+                    <button class="approve" onclick="reviewProperty('${property._id}','Available')">Approve</button>
+                    <button class="reject" onclick="reviewProperty('${property._id}','Rejected')">Reject</button>
+                </td>
+            </tr>`;
+        });
+        list.innerHTML = html + "</tbody></table>";
+    } catch(error) {
+        list.innerHTML = "Error: " + escapeHTML(error.message);
+    }
+}
+
+async function reviewProperty(id,status) {
+    if(!confirm("Are you sure you want to " + status + " this property?")) return;
+
+    try {
+        const response = await fetch(API + "/properties/" + id + "/review",{
+            method:"PATCH",
+            headers:{...headers,"Content-Type":"application/json"},
+            body:JSON.stringify({status})
+        });
+        const data = await response.json();
+        if(!response.ok) throw new Error(data.message || "Action failed");
+        showMessage("Property successfully " + status + "!");
+        await loadPending();
+    } catch(error) {
+        showMessage(error.message);
+    }
+}
+
+// USER MANAGEMENT
+let allUsers = [];
+
+async function loadUsers() {
+    const tableBody = document.getElementById("usersTableBody");
+    const usersMessage = document.getElementById("usersMessage");
+    tableBody.innerHTML = '<tr><td colspan="4">Loading users...</td></tr>';
+    usersMessage.textContent = "";
+
+    try {
+        const response = await fetch(API + "/auth/users",{headers});
+        const data = await response.json();
+        if(!response.ok) throw new Error(data.message || "Could not load users");
+
+        allUsers = Array.isArray(data.users) ? data.users : [];
+        document.getElementById("totalUsers").textContent = allUsers.length;
+        document.getElementById("totalTenants").textContent = allUsers.filter(item => item.role === "tenant").length;
+        document.getElementById("totalLandlords").textContent = allUsers.filter(item => item.role === "landlord").length;
+        document.getElementById("totalBrokers").textContent = allUsers.filter(item => item.role === "broker").length;
+
+        displayUsers(allUsers);
+        usersMessage.textContent = "Users loaded successfully.";
+    } catch(error) {
+        allUsers = [];
+        tableBody.innerHTML = '<tr><td colspan="4">Error: ' + escapeHTML(error.message) + '</td></tr>';
+        usersMessage.textContent = "Could not load users.";
+    }
+}
+
+function displayUsers(users) {
+    const tableBody = document.getElementById("usersTableBody");
+    if(!users.length) {
+        tableBody.innerHTML = '<tr><td colspan="4">No users found.</td></tr>';
+        return;
+    }
+
+    tableBody.innerHTML = users.map((item,index) => `
+        <tr>
+            <td>${index+1}</td>
+            <td>${escapeHTML(item.name || "N/A")}</td>
+            <td>${escapeHTML(item.email || "N/A")}</td>
+            <td><span class="status">${escapeHTML(item.role || "N/A")}</span></td>
+        </tr>
+    `).join("");
+}
+
+function filterUsers() {
+    const searchText = document.getElementById("userSearch").value.trim().toLowerCase();
+    displayUsers(allUsers.filter(item =>
+        String(item.name || "").toLowerCase().includes(searchText) ||
+        String(item.email || "").toLowerCase().includes(searchText) ||
+        String(item.role || "").toLowerCase().includes(searchText)
+    ));
+}
+
+// BROKER MANAGEMENT
+let allBrokers = [];
+
+async function loadBrokers() {
+    const tableBody = document.getElementById("brokerTableBody");
+    const brokerMessage = document.getElementById("brokerMessage");
+    tableBody.innerHTML = '<tr><td colspan="8">Loading brokers...</td></tr>';
+    brokerMessage.textContent = "";
+
+    try {
+        const response = await fetch(API + "/brokers",{method:"GET",headers});
+        const data = await response.json();
+        if(!response.ok) throw new Error(data.message || "Could not load brokers");
+
+        allBrokers = Array.isArray(data.brokers) ? data.brokers : [];
+        updateBrokerStatistics();
+        displayBrokers(allBrokers);
+        brokerMessage.textContent = "Broker records loaded successfully.";
+    } catch(error) {
+        tableBody.innerHTML = '<tr><td colspan="8">Error: ' + escapeHTML(error.message) + '</td></tr>';
+        brokerMessage.textContent = "Could not load broker records.";
+    }
+}
+
+function updateBrokerStatistics() {
+    document.getElementById("brokerTotal").textContent = allBrokers.length;
+    document.getElementById("brokerPending").textContent = allBrokers.filter(b => b.status === "Pending").length;
+    document.getElementById("brokerApproved").textContent = allBrokers.filter(b => b.status === "Approved").length;
+    document.getElementById("brokerRejected").textContent = allBrokers.filter(b => b.status === "Rejected").length;
+}
+
+function displayBrokers(brokers) {
+    const tableBody = document.getElementById("brokerTableBody");
+    if(!brokers.length) {
+        tableBody.innerHTML = '<tr><td colspan="8">No broker registrations found.</td></tr>';
+        return;
+    }
+
+    tableBody.innerHTML = brokers.map((broker,index) => {
+        const name = broker.user?.name || "Unknown";
+        const email = broker.user?.email || "N/A";
+        const phone = broker.phone || "N/A";
+        const status = broker.status || "Pending";
+        const rate = Number(broker.commissionRate ?? 5);
+        const totalCommission = Number(broker.totalCommission || 0);
+        let statusClass = "";
+        if(status === "Approved") statusClass = "approved";
+        if(status === "Rejected") statusClass = "rejected";
+
+        return `<tr>
+            <td>${index+1}</td>
+            <td>${escapeHTML(name)}</td>
+            <td>${escapeHTML(email)}</td>
+            <td>${escapeHTML(phone)}</td>
+            <td><span class="status ${statusClass}">${escapeHTML(status)}</span></td>
+            <td>
+                <select id="rate-${broker._id}">
+                    <option value="2" ${rate===2?"selected":""}>2%</option>
+                    <option value="3" ${rate===3?"selected":""}>3%</option>
+                    <option value="5" ${rate===5?"selected":""}>5%</option>
+                </select>
+                <button onclick="updateCommissionRate('${broker._id}')">Save</button>
+            </td>
+            <td>৳${totalCommission.toLocaleString("en-BD")}</td>
+            <td>
+                <button class="approve" onclick="reviewBroker('${broker._id}','Approved')">Approve</button>
+                <button class="reject" onclick="reviewBroker('${broker._id}','Rejected')">Reject</button>
+            </td>
+        </tr>`;
+    }).join("");
+}
+
+async function reviewBroker(id,status) {
+    if(!confirm("Are you sure you want to " + status + " this broker?")) return;
+
+    try {
+        const response = await fetch(API + "/brokers/" + id + "/review",{
+            method:"PATCH",
+            headers:{...headers,"Content-Type":"application/json"},
+            body:JSON.stringify({status})
+        });
+        const data = await response.json();
+        if(!response.ok) throw new Error(data.message || "Broker review failed");
+        document.getElementById("brokerMessage").textContent = data.message || "Broker status updated successfully.";
+        await loadBrokers();
+    } catch(error) {
+        document.getElementById("brokerMessage").textContent = "Error: " + error.message;
+    }
+}
+
+async function updateCommissionRate(id) {
+    const select = document.getElementById("rate-" + id);
+    const commissionRate = Number(select.value);
+    if(!confirm("Update broker commission rate to " + commissionRate + "%?")) return;
+
+    try {
+        const response = await fetch(API + "/brokers/" + id + "/commission-rate",{
+            method:"PATCH",
+            headers:{...headers,"Content-Type":"application/json"},
+            body:JSON.stringify({commissionRate})
+        });
+        const data = await response.json();
+        if(!response.ok) throw new Error(data.message || "Commission update failed");
+        document.getElementById("brokerMessage").textContent = data.message || "Commission rate updated successfully.";
+        await loadBrokers();
+    } catch(error) {
+        document.getElementById("brokerMessage").textContent = "Error: " + error.message;
+    }
+}
+
+// LEASE MANAGEMENT
+let allLeases = [];
+
+async function loadLeases() {
+    const tableBody = document.getElementById("leaseTableBody");
+    const message = document.getElementById("leaseMessage");
+    tableBody.innerHTML = '<tr><td colspan="9">Loading leases...</td></tr>';
+    message.textContent = "";
+
+    try {
+        const response = await fetch(API + "/leases",{method:"GET",headers});
+        const data = await response.json();
+        if(!response.ok) throw new Error(data.message || "Could not load leases");
+
+        allLeases = Array.isArray(data) ? data : Array.isArray(data.leases) ? data.leases : [];
+        updateLeaseStatistics();
+        displayLeases(allLeases);
+        message.textContent = "Lease records loaded successfully.";
+    } catch(error) {
+        tableBody.innerHTML = '<tr><td colspan="9">Error: ' + escapeHTML(error.message) + '</td></tr>';
+        message.textContent = "Could not load lease records.";
+    }
+}
+
+function updateLeaseStatistics() {
+    document.getElementById("totalLeases").textContent = allLeases.length;
+    document.getElementById("pendingLeases").textContent = allLeases.filter(l => l.status === "Pending").length;
+    document.getElementById("activeLeases").textContent = allLeases.filter(l => l.status === "Active").length;
+    document.getElementById("completedLeases").textContent = allLeases.filter(l => l.status === "Completed").length;
+}
+
+function displayLeases(leases) {
+    const tableBody = document.getElementById("leaseTableBody");
+    if(!leases.length) {
+        tableBody.innerHTML = '<tr><td colspan="9">No lease records found.</td></tr>';
+        return;
+    }
+
+    tableBody.innerHTML = leases.map((lease,index) => {
+        const propertyName = lease.property?.title || "Unknown Property";
+        const tenantName = lease.tenant?.name || "Unknown Tenant";
+        const landlordName = lease.landlord?.name || "Unknown Landlord";
+        const startDate = lease.startDate ? new Date(lease.startDate).toLocaleDateString("en-GB") : "N/A";
+        const endDate = lease.endDate ? new Date(lease.endDate).toLocaleDateString("en-GB") : "N/A";
+        const rent = Number(lease.monthlyRent || 0);
+        const status = lease.status || "Pending";
+        let statusClass = "";
+        if(["Approved","Active","Completed"].includes(status)) statusClass = "approved";
+        if(["Rejected","Terminated"].includes(status)) statusClass = "rejected";
+
+        return `<tr>
+            <td>${index+1}</td>
+            <td>${escapeHTML(propertyName)}</td>
+            <td>${escapeHTML(tenantName)}</td>
+            <td>${escapeHTML(landlordName)}</td>
+            <td>${escapeHTML(startDate)}</td>
+            <td>${escapeHTML(endDate)}</td>
+            <td>৳${rent.toLocaleString("en-BD")}</td>
+            <td><span class="status ${statusClass}">${escapeHTML(status)}</span></td>
+            <td>
+                <select id="lease-status-${lease._id}">
+                    <option value="Approved" ${status==="Approved"?"selected":""}>Approved</option>
+                    <option value="Active" ${status==="Active"?"selected":""}>Active</option>
+                    <option value="Completed" ${status==="Completed"?"selected":""}>Completed</option>
+                    <option value="Rejected" ${status==="Rejected"?"selected":""}>Rejected</option>
+                </select>
+                <button onclick="updateLeaseStatus('${lease._id}')">Update</button>
+            </td>
+        </tr>`;
+    }).join("");
+}
+
+function filterLeases() {
+    const searchText = document.getElementById("leaseSearch").value.trim().toLowerCase();
+    displayLeases(allLeases.filter(lease => {
+        const propertyName = lease.property?.title || "";
+        const tenantName = lease.tenant?.name || "";
+        const landlordName = lease.landlord?.name || "";
+        return propertyName.toLowerCase().includes(searchText) ||
+            tenantName.toLowerCase().includes(searchText) ||
+            landlordName.toLowerCase().includes(searchText) ||
+            String(lease.status || "").toLowerCase().includes(searchText);
+    }));
+}
+
+async function updateLeaseStatus(id) {
+    const select = document.getElementById("lease-status-" + id);
+    const status = select.value;
+    if(!confirm("Are you sure you want to change this lease status to " + status + "?")) return;
+
+    try {
+        const response = await fetch(API + "/leases/" + id + "/admin-status",{
+            method:"PATCH",
+            headers:{...headers,"Content-Type":"application/json"},
+            body:JSON.stringify({status})
+        });
+        const data = await response.json();
+        if(!response.ok) throw new Error(data.message || "Lease status update failed");
+        document.getElementById("leaseMessage").textContent = data.message || "Lease status updated successfully.";
+        await loadLeases();
+    } catch(error) {
+        document.getElementById("leaseMessage").textContent = "Error: " + error.message;
+    }
+}
+
+// REVIEW MANAGEMENT
+let allReviews = [];
+
+async function loadReviews() {
+    const tableBody = document.getElementById("reviewTableBody");
+    const message = document.getElementById("reviewMessage");
+    tableBody.innerHTML = '<tr><td colspan="6">Loading reviews...</td></tr>';
+    message.textContent = "";
+
+    try {
+        const response = await fetch(API + "/comments/admin/all",{method:"GET",headers});
+        const data = await response.json();
+        if(!response.ok) throw new Error(data.message || "Could not load reviews");
+
+        allReviews = Array.isArray(data.comments) ? data.comments : [];
+        document.getElementById("totalReviews").textContent = allReviews.length;
+        displayReviews(allReviews);
+        message.textContent = "Reviews loaded successfully.";
+    } catch(error) {
+        tableBody.innerHTML = '<tr><td colspan="6">Error: ' + escapeHTML(error.message) + '</td></tr>';
+        message.textContent = "Could not load reviews.";
+    }
+}
+
+function displayReviews(reviews) {
+    const tableBody = document.getElementById("reviewTableBody");
+    if(!reviews.length) {
+        tableBody.innerHTML = '<tr><td colspan="6">No reviews found.</td></tr>';
+        return;
+    }
+
+    tableBody.innerHTML = reviews.map((review,index) => {
+        const propertyName = review.property?.title || "Unknown Property";
+        const tenantName = review.tenant?.name || "Unknown Tenant";
+        const reviewText = review.comment || "";
+        const date = review.createdAt ? new Date(review.createdAt).toLocaleDateString("en-GB") : "N/A";
+        return `<tr>
+            <td>${index+1}</td>
+            <td>${escapeHTML(propertyName)}</td>
+            <td>${escapeHTML(tenantName)}</td>
+            <td>${escapeHTML(reviewText)}</td>
+            <td>${escapeHTML(date)}</td>
+            <td><button class="reject" onclick="deleteReview('${review._id}')">Delete</button></td>
+        </tr>`;
+    }).join("");
+}
+
+async function deleteReview(id) {
+    if(!confirm("Are you sure you want to delete this review?")) return;
+
+    try {
+        const response = await fetch(API + "/comments/" + id,{method:"DELETE",headers});
+        const data = await response.json();
+        if(!response.ok) throw new Error(data.message || "Could not delete review");
+        document.getElementById("reviewMessage").textContent = "Review deleted successfully.";
+        await loadReviews();
+    } catch(error) {
+        document.getElementById("reviewMessage").textContent = "Error: " + error.message;
+    }
+}
+
+// PAYMENT MANAGEMENT
+async function loadPayments() {
+    const list = document.getElementById("paymentList");
+    list.innerHTML = "Loading payment records...";
+
+    try {
+        const response = await fetch(API + "/payments/my-payments",{method:"GET",headers});
+        const data = await response.json();
+        if(!response.ok) throw new Error(data.message || "Could not load payments");
+
+        const payments = data.payments || [];
+        document.getElementById("totalPayments").textContent = payments.length;
+        const completed = payments.filter(payment => payment.status === "Completed");
+        document.getElementById("completedPayments").textContent = completed.length;
+        const totalCollected = completed.reduce((sum,payment) => sum + Number(payment.amount || 0),0);
+        document.getElementById("totalCollected").textContent = "৳" + totalCollected.toLocaleString("en-BD");
+
+        if(!payments.length) {
+            list.innerHTML = "<p>No payment records found.</p>";
+            return;
+        }
+
+        let html = `<table><thead><tr>
+            <th>Tenant</th><th>Property</th><th>Amount</th><th>Billing Month</th>
+            <th>Due Date</th><th>Payment Date</th><th>Method</th><th>Status</th>
+            </tr></thead><tbody>`;
+
+        payments.forEach(payment => {
+            const tenantName = payment.tenant?.name || "Unknown Tenant";
+            const propertyName = payment.lease?.property?.title || "Unknown Property";
+            const amount = Number(payment.amount || 0);
+            const billingMonth = payment.billingMonth || "N/A";
+            const dueDate = payment.dueDate ? new Date(payment.dueDate).toLocaleDateString("en-GB") : "N/A";
+            const paymentDate = payment.paymentDate ? new Date(payment.paymentDate).toLocaleDateString("en-GB") : "N/A";
+            const method = payment.paymentMethod || "N/A";
+            const status = payment.status || "Pending";
+            let statusClass = "";
+            if(status === "Completed") statusClass = "completed";
+            if(status === "Failed") statusClass = "failed";
+
+            html += `<tr>
+                <td>${escapeHTML(tenantName)}</td>
+                <td>${escapeHTML(propertyName)}</td>
+                <td>৳${amount.toLocaleString("en-BD")}</td>
+                <td>${escapeHTML(billingMonth)}</td>
+                <td>${escapeHTML(dueDate)}</td>
+                <td>${escapeHTML(paymentDate)}</td>
+                <td>${escapeHTML(method)}</td>
+                <td><span class="status ${statusClass}">${escapeHTML(status)}</span></td>
+            </tr>`;
+        });
+        list.innerHTML = html + "</tbody></table>";
+    } catch(error) {
+        list.innerHTML = "<p>Error loading payments: " + escapeHTML(error.message) + "</p>";
+    }
+}
+
+// TENANT CART MANAGEMENT
+let allTenantCarts = [];
+
+async function loadAllCarts() {
+    const tableBody = document.getElementById("adminCartTableBody");
+    const message = document.getElementById("cartMessage");
+    tableBody.innerHTML = '<tr><td colspan="7">Loading tenant carts...</td></tr>';
+    message.textContent = "";
+
+    try {
+        const response = await fetch(API + "/cart/admin/all",{method:"GET",headers});
+        const data = await response.json();
+        if(!response.ok) throw new Error(data.message || "Could not load tenant carts");
+
+        allTenantCarts = Array.isArray(data.carts) ? data.carts : Array.isArray(data) ? data : [];
+        displayAllCarts(allTenantCarts);
+        message.textContent = "Tenant cart records loaded successfully.";
+    } catch(error) {
+        allTenantCarts = [];
+        document.getElementById("adminCartCount").textContent = "0";
+        document.getElementById("adminCartProperties").textContent = "0";
+        document.getElementById("adminCartRent").textContent = "৳0";
+        tableBody.innerHTML = '<tr><td colspan="7">Error: ' + escapeHTML(error.message) + '</td></tr>';
+        message.textContent = "Could not load tenant carts.";
+    }
+}
+
+function getPropertyImage(property) {
+    let image = "";
+
+    if(Array.isArray(property.images) && property.images.length) {
+        const firstImage = property.images[0];
+        image = typeof firstImage === "string" ? firstImage : firstImage?.url || firstImage?.path || "";
+    } else if(typeof property.image === "string") {
+        image = property.image;
+    }
+
+    if(!image) return "";
+
+    if(image.startsWith("http://") || image.startsWith("https://")) return image;
+
+    return SERVER_URL + "/" + image.replace(/^\/+/, "");
+}
+
+function displayAllCarts(carts) {
+    const tableBody = document.getElementById("adminCartTableBody");
+    let totalProperties = 0;
+    let combinedRent = 0;
+
+    if(!carts.length) {
+        document.getElementById("adminCartCount").textContent = "0";
+        document.getElementById("adminCartProperties").textContent = "0";
+        document.getElementById("adminCartRent").textContent = "৳0";
+        tableBody.innerHTML = '<tr><td colspan="7">No tenant carts found.</td></tr>';
+        return;
+    }
+
+    const rows = carts.map((cart,index) => {
+        const tenantName = cart.tenant?.name || "Unknown Tenant";
+        const tenantEmail = cart.tenant?.email || "N/A";
+        const properties = Array.isArray(cart.properties) ? cart.properties : [];
+        let tenantRent = 0;
+
+        const propertyHTML = properties.length ? properties.map(property => {
+            const title = property?.title || "Property information unavailable";
+            const address = property?.address || "Address unavailable";
+            const rent = Number(property?.rent || 0);
+            const propertyType = property?.propertyType || property?.type || "Not specified";
+            const bedrooms = property?.bedrooms ?? "Not specified";
+            const bathrooms = property?.bathrooms ?? "Not specified";
+            const description = property?.description || "No description available.";
+            const propertyId = property?._id || "N/A";
+            const imageURL = getPropertyImage(property);
+
+            tenantRent += rent;
+
+            const imageHTML = imageURL
+                ? `<img class="cart-property-image" src="${escapeHTML(imageURL)}" alt="Property Image" onerror="this.style.display='none'">`
+                : `<div class="cart-property-image" style="display:flex;align-items:center;justify-content:center;color:#64748b">No Property Image</div>`;
+
+            return `
+                <div class="cart-property-card">
+                    ${imageHTML}
+                    <h3>${escapeHTML(title)}</h3>
+                    <p>📍 ${escapeHTML(address)}</p>
+                    <p class="rent">Monthly Rent: ৳${rent.toLocaleString("en-BD")}</p>
+
+                    <details>
+                        <summary>View Full Property Details</summary>
+                        <div class="cart-details">
+                            <p><strong>Property ID:</strong> ${escapeHTML(propertyId)}</p>
+                            <p><strong>Property Type:</strong> ${escapeHTML(propertyType)}</p>
+                            <p><strong>Bedrooms:</strong> ${escapeHTML(String(bedrooms))}</p>
+                            <p><strong>Bathrooms:</strong> ${escapeHTML(String(bathrooms))}</p>
+                            <p><strong>Full Address:</strong> ${escapeHTML(address)}</p>
+                            <p><strong>Monthly Rent:</strong> ৳${rent.toLocaleString("en-BD")}</p>
+                            <p><strong>Description:</strong> ${escapeHTML(description)}</p>
+                        </div>
+                    </details>
+                </div>
+            `;
+        }).join("") : '<span class="small-text">No properties in this cart.</span>';
+
+        totalProperties += properties.length;
+        combinedRent += tenantRent;
+
+        const updatedAt = cart.updatedAt
+            ? new Date(cart.updatedAt).toLocaleString("en-GB")
+            : "N/A";
+
+        return `<tr>
+            <td>${index+1}</td>
+            <td class="cart-tenant">${escapeHTML(tenantName)}</td>
+            <td>${escapeHTML(tenantEmail)}</td>
+            <td>${propertyHTML}</td>
+            <td class="cart-count">${properties.length}</td>
+            <td class="cart-total">৳${tenantRent.toLocaleString("en-BD")}</td>
+            <td>${escapeHTML(updatedAt)}</td>
+        </tr>`;
+    });
+
+    document.getElementById("adminCartCount").textContent = carts.length;
+    document.getElementById("adminCartProperties").textContent = totalProperties;
+    document.getElementById("adminCartRent").textContent = "৳" + combinedRent.toLocaleString("en-BD");
+    tableBody.innerHTML = rows.join("");
+}
+
+// COMMON FUNCTIONS
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g,character => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    })[character]);
+}
+
+function showMessage(message) {
+    document.getElementById("message").textContent = message;
+}
+
+// LOGOUT
+function logout() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.href = "login.html";
+}
+
+// INITIAL LOAD
+loadDashboard();
+</script>
+
+</body>
+</html>

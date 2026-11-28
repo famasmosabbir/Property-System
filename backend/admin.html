@@ -1,0 +1,1332 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard | Property Ecosystem</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 250px;
+    background: #14213d;
+    color: white;
+    padding: 25px 18px;
+    flex-shrink: 0;
+}
+
+.sidebar h2 {
+    margin-bottom: 35px;
+    font-size: 21px;
+}
+
+.sidebar a {
+    display: block;
+    color: #dbeafe;
+    text-decoration: none;
+    padding: 14px;
+    margin: 9px 0;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #2563eb;
+    color: white;
+}
+
+.main {
+    flex: 1;
+    padding: 30px;
+    min-width: 0;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.topbar h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+button {
+    border: none;
+    padding: 11px 16px;
+    border-radius: 7px;
+    cursor: pointer;
+    color: white;
+    background: #2563eb;
+}
+
+button:hover {
+    opacity: .85;
+}
+
+.logout {
+    background: #dc2626;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.card, .panel {
+    background: white;
+    padding: 23px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #0000000b;
+}
+
+.card p {
+    color: #64748b;
+    margin-bottom: 12px;
+}
+
+.card h2 {
+    font-size: 28px;
+    color: #2563eb;
+}
+
+.panel {
+    margin-bottom: 22px;
+    overflow-x: auto;
+}
+
+.panel h2 {
+    margin-bottom: 20px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+th, td {
+    padding: 14px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+}
+
+th {
+    background: #f8fafc;
+}
+
+.approve {
+    background: #16a34a;
+    margin-right: 5px;
+}
+
+.reject {
+    background: #dc2626;
+}
+
+.message {
+    margin-bottom: 18px;
+    color: #2563eb;
+}
+
+.hidden {
+    display: none;
+}
+
+.status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 5px;
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status.completed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status.failed {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.search-input {
+    padding: 11px;
+    margin: 15px 0;
+    width: 100%;
+    max-width: 350px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    outline: none;
+}
+
+.search-input:focus {
+    border-color: #2563eb;
+}
+
+.lease-select {
+    padding: 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    margin-bottom: 6px;
+}
+
+@media(max-width: 700px) {
+    .layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+    }
+
+    .sidebar a {
+        display: inline-block;
+    }
+
+    .main {
+        padding: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+
+    <h2>🏠 Property Admin</h2>
+
+    <a class="active" onclick="showSection('overview', this)">📊 Dashboard</a>
+
+    <a onclick="showSection('properties', this)">🏘️ Pending Properties</a>
+
+    <a onclick="showSection('users', this)">👥 User Management</a>
+
+    <a onclick="showSection('leases', this)">📄 Lease Management</a>
+
+    <a onclick="showSection('payments', this)">💳 Payment Management</a>
+
+    <a onclick="showSection('reports', this)">📈 Reports</a>
+
+    <a onclick="logout()">🚪 Logout</a>
+
+</aside>
+
+
+<main class="main">
+
+<!-- TOPBAR -->
+
+<div class="topbar">
+
+    <div>
+        <h1>Admin Dashboard</h1>
+        <p>Property Leasing & Maintenance Ecosystem</p>
+    </div>
+
+    <button onclick="refreshCurrentSection()">↻ Refresh</button>
+
+</div>
+
+<div id="message" class="message"></div>
+
+
+<!-- DASHBOARD -->
+
+<section id="overview">
+
+    <div class="cards">
+
+        <div class="card">
+            <p>Pending Properties</p>
+            <h2 id="pendingCount">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Administrator</p>
+            <h2 style="font-size:20px">Active</h2>
+        </div>
+
+        <div class="card">
+            <p>System Status</p>
+            <h2 style="font-size:20px">Online</h2>
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>Welcome, Administrator!</h2>
+
+        <p>Manage properties, users, leases and monitor your ecosystem.</p>
+
+        <br>
+
+        <button onclick="showSectionById('properties')">
+            Review Properties
+        </button>
+
+        <button onclick="showSectionById('leases')">
+            Manage Leases
+        </button>
+
+        <button onclick="showSectionById('payments')">
+            View Payments
+        </button>
+
+        <button onclick="showSectionById('users')">
+            Manage Users
+        </button>
+
+    </div>
+
+</section>
+
+
+<!-- PENDING PROPERTIES -->
+
+<section id="properties" class="hidden">
+
+    <div class="panel">
+
+        <h2>Pending Property Approvals</h2>
+
+        <button onclick="loadPending()">↻ Load Properties</button>
+
+        <div id="propertyList" style="margin-top:20px">
+            Click Load Properties to view submissions.
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- USER MANAGEMENT -->
+
+<section id="users" class="hidden">
+
+    <div class="cards">
+
+        <div class="card">
+            <p>Total Users</p>
+            <h2 id="totalUsers">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Tenants</p>
+            <h2 id="tenantCount">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Landlords</p>
+            <h2 id="landlordCount">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Brokers</p>
+            <h2 id="brokerCount">0</h2>
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>Registered Users</h2>
+
+        <button onclick="loadUsers()">↻ Refresh Users</button>
+
+        <input
+            type="text"
+            id="userSearch"
+            class="search-input"
+            placeholder="Search by name, email or role..."
+            oninput="filterUsers()"
+        >
+
+        <div id="userList" style="margin-top:15px">
+            Click Refresh Users to load users.
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- LEASE MANAGEMENT -->
+
+<section id="leases" class="hidden">
+
+    <div class="cards">
+
+        <div class="card">
+            <p>Total Leases</p>
+            <h2 id="totalLeases">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Pending Leases</p>
+            <h2 id="pendingLeases">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Active Leases</p>
+            <h2 id="activeLeases">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Completed Leases</p>
+            <h2 id="completedLeases">0</h2>
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>All Lease Records</h2>
+
+        <button onclick="loadLeases()">↻ Refresh Leases</button>
+
+        <input
+            type="text"
+            id="leaseSearch"
+            class="search-input"
+            placeholder="Search tenant, property or status..."
+            oninput="filterLeases()"
+        >
+
+        <div id="leaseList" style="margin-top:20px">
+            Click Refresh Leases to load records.
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- PAYMENT MANAGEMENT -->
+
+<section id="payments" class="hidden">
+
+    <div class="cards">
+
+        <div class="card">
+            <p>Total Payment Records</p>
+            <h2 id="totalPayments">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Completed Payments</p>
+            <h2 id="completedPayments">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Total Collected</p>
+            <h2 id="totalCollected">৳0</h2>
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>All Tenant Payment Records</h2>
+
+        <button onclick="loadPayments()">↻ Refresh Payments</button>
+
+        <div id="paymentList" style="margin-top:20px">
+            Click Refresh Payments to load records.
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- REPORTS -->
+
+<section id="reports" class="hidden">
+
+    <div class="panel">
+
+        <h2>Reports & Analytics</h2>
+
+        <p>Reports and analytics will be added in the next development stage.</p>
+
+    </div>
+
+</section>
+
+</main>
+</div>
+
+
+<script>
+
+// ================= API CONFIGURATION =================
+
+const API = "http://localhost:3000/api";
+
+const token = localStorage.getItem("token");
+
+let user = null;
+
+try {
+    user = JSON.parse(localStorage.getItem("user"));
+} catch (error) {
+    user = null;
+}
+
+if (!token || !user || user.role !== "admin") {
+
+    alert("Please login using your Admin account.");
+
+    window.location.href = "index.html";
+
+}
+
+const headers = {
+    "Authorization": "Bearer " + token
+};
+
+
+// ================= SECTION CONTROL =================
+
+function showSection(sectionId, element) {
+
+    document.querySelectorAll("main section").forEach(section => {
+        section.classList.add("hidden");
+    });
+
+    document.getElementById(sectionId).classList.remove("hidden");
+
+    document.querySelectorAll(".sidebar a").forEach(link => {
+        link.classList.remove("active");
+    });
+
+    if (element) {
+        element.classList.add("active");
+    }
+
+    if (sectionId === "properties") {
+        loadPending();
+    }
+
+    if (sectionId === "payments") {
+        loadPayments();
+    }
+
+    if (sectionId === "users") {
+        loadUsers();
+    }
+
+    if (sectionId === "leases") {
+        loadLeases();
+    }
+
+}
+
+
+function showSectionById(sectionId) {
+
+    const links = document.querySelectorAll(".sidebar a");
+
+    const target = Array.from(links).find(link =>
+        link.getAttribute("onclick")?.includes("'" + sectionId + "'")
+    );
+
+    showSection(sectionId, target);
+
+}
+
+
+// ================= REFRESH =================
+
+async function refreshCurrentSection() {
+
+    const activeSection = document.querySelector(
+        "main section:not(.hidden)"
+    );
+
+    if (!activeSection) return;
+
+    if (activeSection.id === "overview") {
+
+        await loadPending();
+
+        showMessage("Dashboard refreshed.");
+
+    }
+    else if (activeSection.id === "properties") {
+
+        await loadPending();
+
+    }
+    else if (activeSection.id === "payments") {
+
+        await loadPayments();
+
+    }
+    else if (activeSection.id === "users") {
+
+        await loadUsers();
+
+    }
+    else if (activeSection.id === "leases") {
+
+        await loadLeases();
+
+    }
+
+}
+
+
+// ================= DASHBOARD =================
+
+async function loadDashboard() {
+
+    await loadPending();
+
+}
+
+
+// ================= PENDING PROPERTIES =================
+
+async function loadPending() {
+
+    const list = document.getElementById("propertyList");
+
+    list.innerHTML = "Loading properties...";
+
+    try {
+
+        const response = await fetch(
+            API + "/properties/admin/pending",
+            {
+                method: "GET",
+                headers: headers
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Could not load properties");
+        }
+
+        const properties = Array.isArray(data)
+            ? data
+            : data.properties || [];
+
+        document.getElementById("pendingCount").textContent =
+            properties.length;
+
+        if (properties.length === 0) {
+
+            list.innerHTML = "<p>No pending properties found.</p>";
+
+            return;
+
+        }
+
+        let html = `
+        <table>
+            <thead>
+                <tr>
+                    <th>Property</th>
+                    <th>Address</th>
+                    <th>Rent</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+        `;
+
+        properties.forEach(property => {
+
+            html += `
+            <tr>
+                <td>${escapeHTML(property.title)}</td>
+                <td>${escapeHTML(property.address)}</td>
+                <td>৳${escapeHTML(String(property.rent))}</td>
+                <td><span class="status">Pending</span></td>
+                <td>
+                    <button class="approve"
+                    onclick="reviewProperty('${property._id}', 'Available')">
+                    Approve
+                    </button>
+
+                    <button class="reject"
+                    onclick="reviewProperty('${property._id}', 'Rejected')">
+                    Reject
+                    </button>
+                </td>
+            </tr>
+            `;
+
+        });
+
+        html += "</tbody></table>";
+
+        list.innerHTML = html;
+
+    } catch (error) {
+
+        list.innerHTML =
+            "Error: " + escapeHTML(error.message);
+
+    }
+
+}
+
+
+// ================= REVIEW PROPERTY =================
+
+async function reviewProperty(id, status) {
+
+    const confirmed = confirm(
+        "Are you sure you want to " + status + " this property?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+
+        const response = await fetch(
+            API + "/properties/" + id + "/review",
+            {
+                method: "PATCH",
+                headers: {
+                    ...headers,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    status: status
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Action failed");
+        }
+
+        showMessage("Property successfully " + status + "!");
+
+        await loadPending();
+
+    } catch (error) {
+
+        showMessage(error.message);
+
+    }
+
+}
+
+
+// ================= USER MANAGEMENT =================
+
+let allUsers = [];
+
+
+async function loadUsers() {
+
+    const list = document.getElementById("userList");
+
+    list.innerHTML = "Loading users...";
+
+    try {
+
+        const response = await fetch(
+            API + "/auth/users",
+            {
+                method: "GET",
+                headers: headers
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Could not load users");
+        }
+
+        allUsers = Array.isArray(data.users)
+            ? data.users
+            : [];
+
+        document.getElementById("totalUsers").textContent =
+            allUsers.length;
+
+        document.getElementById("tenantCount").textContent =
+            allUsers.filter(user => user.role === "tenant").length;
+
+        document.getElementById("landlordCount").textContent =
+            allUsers.filter(user => user.role === "landlord").length;
+
+        document.getElementById("brokerCount").textContent =
+            allUsers.filter(user => user.role === "broker").length;
+
+        filterUsers();
+
+        showMessage("User records loaded successfully.");
+
+    } catch (error) {
+
+        list.innerHTML =
+            "<p>Error loading users: " +
+            escapeHTML(error.message) +
+            "</p>";
+
+    }
+
+}
+
+
+// ================= DISPLAY USERS =================
+
+function displayUsers(users) {
+
+    const list = document.getElementById("userList");
+
+    if (users.length === 0) {
+
+        list.innerHTML = "<p>No users found.</p>";
+
+        return;
+
+    }
+
+    let html = `
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Registration Date</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+
+    users.forEach(user => {
+
+        const createdAt = user.createdAt
+            ? new Date(user.createdAt).toLocaleDateString("en-GB")
+            : "N/A";
+
+        html += `
+            <tr>
+                <td>${escapeHTML(user.name || "N/A")}</td>
+                <td>${escapeHTML(user.email || "N/A")}</td>
+                <td>
+                    <span class="status completed">
+                        ${escapeHTML(
+                            (user.role || "N/A").toUpperCase()
+                        )}
+                    </span>
+                </td>
+                <td>${escapeHTML(createdAt)}</td>
+            </tr>
+        `;
+
+    });
+
+    html += "</tbody></table>";
+
+    list.innerHTML = html;
+
+}
+
+
+// ================= SEARCH USERS =================
+
+function filterUsers() {
+
+    const searchInput = document.getElementById("userSearch");
+
+    const search = searchInput
+        ? searchInput.value.toLowerCase().trim()
+        : "";
+
+    const filteredUsers = allUsers.filter(user => {
+
+        const name = (user.name || "").toLowerCase();
+
+        const email = (user.email || "").toLowerCase();
+
+        const role = (user.role || "").toLowerCase();
+
+        return name.includes(search) ||
+            email.includes(search) ||
+            role.includes(search);
+
+    });
+
+    displayUsers(filteredUsers);
+
+}
+
+
+// ================= LEASE MANAGEMENT =================
+
+let allLeases = [];
+
+
+// LOAD ALL LEASES
+
+async function loadLeases() {
+
+    const list = document.getElementById("leaseList");
+
+    list.innerHTML = "Loading lease records...";
+
+    try {
+
+        const response = await fetch(API + "/leases", {
+            method: "GET",
+            headers: headers
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Could not load leases");
+        }
+
+        allLeases = data.leases || [];
+
+        document.getElementById("totalLeases").textContent =
+            allLeases.length;
+
+        document.getElementById("pendingLeases").textContent =
+            allLeases.filter(lease => lease.status === "Pending").length;
+
+        document.getElementById("activeLeases").textContent =
+            allLeases.filter(lease => lease.status === "Active").length;
+
+        document.getElementById("completedLeases").textContent =
+            allLeases.filter(lease => lease.status === "Completed").length;
+
+        filterLeases();
+
+        showMessage("Lease records loaded successfully.");
+
+    } catch (error) {
+
+        list.innerHTML =
+            "<p>Error loading leases: " +
+            escapeHTML(error.message) +
+            "</p>";
+
+    }
+
+}
+
+
+// DISPLAY LEASES
+
+function displayLeases(leases) {
+
+    const list = document.getElementById("leaseList");
+
+    if (leases.length === 0) {
+
+        list.innerHTML = "<p>No lease records found.</p>";
+
+        return;
+
+    }
+
+    let html = `
+    <table>
+        <thead>
+            <tr>
+                <th>Tenant</th>
+                <th>Property</th>
+                <th>Landlord</th>
+                <th>Monthly Rent</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>Current Status</th>
+                <th>Update Status</th>
+            </tr>
+        </thead>
+        <tbody>
+    `;
+
+    leases.forEach(lease => {
+
+        const tenantName = lease.tenant?.name || "Unknown";
+
+        const propertyName = lease.property?.title || "Unknown";
+
+        const landlordName = lease.landlord?.name || "Unknown";
+
+        const rent = Number(lease.monthlyRent || 0);
+
+        const startDate = lease.startDate
+            ? new Date(lease.startDate).toLocaleDateString("en-GB")
+            : "N/A";
+
+        const endDate = lease.endDate
+            ? new Date(lease.endDate).toLocaleDateString("en-GB")
+            : "N/A";
+
+        const status = lease.status || "Pending";
+
+        html += `
+        <tr>
+            <td>${escapeHTML(tenantName)}</td>
+            <td>${escapeHTML(propertyName)}</td>
+            <td>${escapeHTML(landlordName)}</td>
+            <td>৳${rent.toLocaleString("en-BD")}</td>
+            <td>${escapeHTML(startDate)}</td>
+            <td>${escapeHTML(endDate)}</td>
+
+            <td>
+                <span class="status">
+                    ${escapeHTML(status)}
+                </span>
+            </td>
+
+            <td>
+                <select
+                    id="leaseStatus-${lease._id}"
+                    class="lease-select">
+
+                    <option value="Approved"
+                        ${status === "Approved" ? "selected" : ""}>
+                        Approved
+                    </option>
+
+                    <option value="Active"
+                        ${status === "Active" ? "selected" : ""}>
+                        Active
+                    </option>
+
+                    <option value="Completed"
+                        ${status === "Completed" ? "selected" : ""}>
+                        Completed
+                    </option>
+
+                    <option value="Rejected"
+                        ${status === "Rejected" ? "selected" : ""}>
+                        Rejected
+                    </option>
+
+                </select>
+
+                <button onclick="updateLeaseStatus('${lease._id}')">
+                    Update
+                </button>
+            </td>
+        </tr>
+        `;
+
+    });
+
+    html += "</tbody></table>";
+
+    list.innerHTML = html;
+
+}
+
+
+// SEARCH LEASES
+
+function filterLeases() {
+
+    const input = document.getElementById("leaseSearch");
+
+    const search = input
+        ? input.value.toLowerCase().trim()
+        : "";
+
+    const filtered = allLeases.filter(lease => {
+
+        const tenant = (lease.tenant?.name || "").toLowerCase();
+
+        const property = (lease.property?.title || "").toLowerCase();
+
+        const status = (lease.status || "").toLowerCase();
+
+        return tenant.includes(search) ||
+            property.includes(search) ||
+            status.includes(search);
+
+    });
+
+    displayLeases(filtered);
+
+}
+
+
+// ADMIN UPDATE LEASE STATUS
+
+async function updateLeaseStatus(id) {
+
+    const select = document.getElementById("leaseStatus-" + id);
+
+    const status = select.value;
+
+    const confirmed = confirm(
+        "Are you sure you want to change this lease status to " +
+        status + "?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+
+        const response = await fetch(
+            API + "/leases/" + id + "/admin-status",
+            {
+                method: "PATCH",
+                headers: {
+                    ...headers,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ status })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Could not update lease");
+        }
+
+        showMessage(data.message || "Lease status updated!");
+
+        await loadLeases();
+
+    } catch (error) {
+
+        showMessage(error.message);
+
+        alert(error.message);
+
+    }
+
+}
+
+
+// ================= PAYMENT MANAGEMENT =================
+
+async function loadPayments() {
+
+    const list = document.getElementById("paymentList");
+
+    list.innerHTML = "Loading payment records...";
+
+    try {
+
+        const response = await fetch(
+            API + "/payments/my-payments",
+            {
+                method: "GET",
+                headers: headers
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Could not load payments");
+        }
+
+        const payments = data.payments || [];
+
+        document.getElementById("totalPayments").textContent =
+            payments.length;
+
+        const completed = payments.filter(
+            payment => payment.status === "Completed"
+        );
+
+        document.getElementById("completedPayments").textContent =
+            completed.length;
+
+        const totalCollected = completed.reduce(
+            (sum, payment) =>
+                sum + Number(payment.amount || 0),
+            0
+        );
+
+        document.getElementById("totalCollected").textContent =
+            "৳" + totalCollected.toLocaleString("en-BD");
+
+        if (payments.length === 0) {
+
+            list.innerHTML = "<p>No payment records found.</p>";
+
+            return;
+
+        }
+
+        let html = `
+        <table>
+            <thead>
+                <tr>
+                    <th>Tenant</th>
+                    <th>Property</th>
+                    <th>Amount</th>
+                    <th>Billing Month</th>
+                    <th>Due Date</th>
+                    <th>Payment Date</th>
+                    <th>Method</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+        `;
+
+        payments.forEach(payment => {
+
+            const tenantName =
+                payment.tenant?.name || "Unknown Tenant";
+
+            const propertyName =
+                payment.lease?.property?.title || "Unknown Property";
+
+            const amount = Number(payment.amount || 0);
+
+            const billingMonth =
+                payment.billingMonth || "N/A";
+
+            const dueDate = payment.dueDate
+                ? new Date(payment.dueDate).toLocaleDateString("en-GB")
+                : "N/A";
+
+            const paymentDate = payment.paymentDate
+                ? new Date(payment.paymentDate).toLocaleDateString("en-GB")
+                : "N/A";
+
+            const method =
+                payment.paymentMethod || "N/A";
+
+            const status =
+                payment.status || "Pending";
+
+            let statusClass = "";
+
+            if (status === "Completed") {
+                statusClass = "completed";
+            }
+            else if (status === "Failed") {
+                statusClass = "failed";
+            }
+
+            html += `
+            <tr>
+                <td>${escapeHTML(tenantName)}</td>
+                <td>${escapeHTML(propertyName)}</td>
+                <td>৳${amount.toLocaleString("en-BD")}</td>
+                <td>${escapeHTML(billingMonth)}</td>
+                <td>${escapeHTML(dueDate)}</td>
+                <td>${escapeHTML(paymentDate)}</td>
+                <td>${escapeHTML(method)}</td>
+                <td>
+                    <span class="status ${statusClass}">
+                        ${escapeHTML(status)}
+                    </span>
+                </td>
+            </tr>
+            `;
+
+        });
+
+        html += "</tbody></table>";
+
+        list.innerHTML = html;
+
+        showMessage("Payment records loaded successfully.");
+
+    } catch (error) {
+
+        list.innerHTML =
+            "<p>Error loading payments: " +
+            escapeHTML(error.message) +
+            "</p>";
+
+    }
+
+}
+
+
+// ================= COMMON FUNCTIONS =================
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+
+}
+
+
+function showMessage(message) {
+
+    document.getElementById("message").textContent = message;
+
+}
+
+
+// ================= LOGOUT =================
+
+function logout() {
+
+    localStorage.removeItem("token");
+
+    localStorage.removeItem("user");
+
+    window.location.href = "index.html";
+
+}
+
+
+// ================= INITIAL LOAD =================
+
+loadDashboard();
+
+</script>
+
+</body>
+</html>

@@ -43,6 +43,25 @@ const paymentSchema = new mongoose.Schema({
         default: Date.now
     },
 
+    // Monthly rent due date
+    dueDate: {
+        type: Date,
+        default: null
+    },
+
+    // Month for which rent is being paid
+    billingMonth: {
+        type: String,
+        default: null,
+        trim: true
+    },
+
+    // Last time a reminder was sent
+    reminderSentAt: {
+        type: Date,
+        default: null
+    },
+
     status: {
         type: String,
         enum: ["Pending", "Completed", "Failed"],

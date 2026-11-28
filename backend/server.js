@@ -1,42 +1,81 @@
 
 require("dotenv").config();
-console.log("Server JWT_SECRET loaded:", Boolean(process.env.JWT_SECRET));
 
 const express = require("express");
 const mongoose = require("mongoose");
+const cors = require("cors");
+const path = require("path");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Middleware
+// ================= MIDDLEWARE =================
+
+app.use(cors({
+    origin: [
+        "http://127.0.0.1:5500",
+        "http://localhost:5500",
+        "https://famasmosabbir.github.io"
+    ]
+}));
+
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-// Authentication Routes
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+
+// ================= ROUTES =================
+
 const authRoutes = require("./routes/authRoutes");
-app.use("/api/auth", authRoutes);
-
-// Property Routes
 const propertyRoutes = require("./routes/propertyRoutes");
-app.use("/api/properties", propertyRoutes);
-
-// Lease Routes
 const leaseRoutes = require("./routes/leaseRoutes");
-app.use("/api/leases", leaseRoutes);
-
-// Payment Routes
 const paymentRoutes = require("./routes/paymentRoutes");
-app.use("/api/payments", paymentRoutes);
-
-// Maintenance Routes
 const maintenanceRoutes = require("./routes/maintenanceRoutes");
-app.use("/api/maintenance", maintenanceRoutes);
+const rentalApplicationRoutes = require("./routes/rentalApplicationRoutes");
+const brokerRoutes = require("./routes/brokerRoutes");
+const commentRoutes = require("./routes/commentRoutes");
+const cartRoutes = require("./routes/cartRoutes");
+const agreementRoutes = require("./routes/agreementRoutes");
 
-// Home Route
-app.get("/", (req, res) => {
-    res.send("Property Leasing & Maintenance Ecosystem Backend is Running!");
+// ================= ROUTE MIDDLEWARE =================
+
+app.use("/api/auth", authRoutes);
+app.use("/api/properties", propertyRoutes);
+app.use("/api/leases", leaseRoutes);
+app.use("/api/payments", paymentRoutes);
+app.use("/api/maintenance", maintenanceRoutes);
+app.use("/api/rental-applications", rentalApplicationRoutes);
+app.use("/api/brokers", brokerRoutes);
+app.use("/api/comments", commentRoutes);
+app.use("/api/cart", cartRoutes);
+app.use("/api/agreements", agreementRoutes);
+
+// ================= AUTH 404 CHECK =================
+
+app.use("/api/auth", (req, res) => {
+    res.status(404).json({
+        message: "Auth route not found",
+        requestedURL: req.originalUrl
+    });
 });
 
-// Start Server
+// ================= API 404 =================
+
+app.use("/api", (req, res) => {
+    res.status(404).json({
+        message: "API endpoint not found",
+        requestedURL: req.originalUrl
+    });
+});
+
+// ================= HOME ROUTE =================
+
+app.get("/", (req, res) => {
+    res.send("Property Leasing & Maintenance Ecosystem API is running!");
+});
+
+// ================= SERVER START =================
+
 async function startServer() {
     try {
         if (!process.env.MONGO_URI) {

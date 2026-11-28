@@ -1,0 +1,491 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Broker Dashboard | Property Ecosystem</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI,Arial,sans-serif}
+body{background:#f3f6fc;color:#1e293b}
+.sidebar{width:250px;height:100vh;background:#14264d;color:white;position:fixed;padding:25px 18px;overflow-y:auto}
+.brand{font-size:21px;font-weight:800;margin-bottom:8px}
+.subbrand{font-size:12px;color:#a9bddf;margin-bottom:35px}
+.sidebar a{display:block;color:#dbeafe;text-decoration:none;padding:14px;margin:7px 0;border-radius:8px;cursor:pointer}
+.sidebar a:hover,.sidebar a.active{background:#2563eb;color:white}
+.main{margin-left:250px;padding:30px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px}
+.topbar h1{font-size:27px}
+.topbar p{color:#7b8ba5;margin-top:5px}
+button{border:0;border-radius:8px;padding:11px 17px;background:#2563eb;color:white;cursor:pointer;font-weight:600}
+button:hover{opacity:.88}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px;margin-bottom:25px}
+.card,.panel{background:white;border-radius:13px;padding:23px;box-shadow:0 4px 15px rgba(0,0,0,.045)}
+.card .icon{font-size:27px;margin-bottom:13px}
+.card p{color:#718096;font-size:14px;margin-bottom:12px}
+.card h2{font-size:28px;color:#14264d}
+.panel{margin-bottom:24px;overflow-x:auto}
+.panel h2{font-size:20px;margin-bottom:20px}
+.profile-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.info{padding:13px;background:#f7f9fd;border-radius:8px}
+.info small{display:block;color:#77869e;margin-bottom:6px}
+.info strong{overflow-wrap:anywhere}
+.status{display:inline-block;padding:6px 12px;border-radius:20px;background:#fef3c7;color:#92400e;font-size:12px;font-weight:bold}
+.status.Approved{background:#dcfce7;color:#166534}
+.status.Rejected{background:#fee2e2;color:#991b1b}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:14px;border-bottom:1px solid #e9eef5;font-size:14px}
+th{background:#f5f8fd;color:#475569}
+td{color:#526078}
+.empty{text-align:center;padding:25px;color:#8793a5}
+.message{padding:14px;border-radius:8px;margin-bottom:20px;background:#e0f2fe;color:#075985}
+.message.error{background:#fee2e2;color:#991b1b}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;margin-bottom:7px;font-weight:600}
+.form-group input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}
+.hidden{display:none!important}
+.section{display:none}
+.section.active{display:block}
+.logout{margin-top:30px}
+.note{font-size:13px;color:#8190a5;margin-top:12px}
+@media(max-width:750px){
+.sidebar{position:relative;width:100%;height:auto}
+.main{margin-left:0;padding:18px}
+.sidebar a{display:inline-block;margin:3px;padding:10px}
+.topbar{align-items:flex-start;flex-direction:column}
+.profile-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand">🏠 Broker Panel</div>
+    <div class="subbrand">PROPERTY LEASING ECOSYSTEM</div>
+
+    <a class="active" onclick="showSection('dashboard',this)">📊 Dashboard</a>
+    <a onclick="showSection('profile',this)">👤 My Profile</a>
+    <a onclick="showSection('properties',this)">🏘️ My Properties</a>
+    <a onclick="showSection('requests',this)">📩 Rental Requests</a>
+    <a onclick="showSection('deals',this)">🤝 Successful Deals</a>
+    <a onclick="showSection('commissions',this)">💰 Commission History</a>
+
+    <a class="logout" onclick="logout()">🚪 Logout</a>
+</aside>
+
+<main class="main">
+
+    <div class="topbar">
+        <div>
+            <h1 id="pageTitle">Broker Dashboard</h1>
+            <p>Property Leasing & Maintenance Ecosystem</p>
+        </div>
+        <button onclick="loadDashboard()">↻ Refresh</button>
+    </div>
+
+    <div id="message" class="message">Loading broker information...</div>
+
+    <!-- DASHBOARD -->
+
+    <section id="dashboard" class="section active">
+
+        <div class="cards">
+
+            <div class="card">
+                <div class="icon">🏘️</div>
+                <p>My Properties</p>
+                <h2 id="totalProperties">0</h2>
+            </div>
+
+            <div class="card">
+                <div class="icon">📩</div>
+                <p>Total Rental Requests</p>
+                <h2 id="totalRequests">0</h2>
+            </div>
+
+            <div class="card">
+                <div class="icon">🤝</div>
+                <p>Successful Deals</p>
+                <h2 id="successfulDeals">0</h2>
+            </div>
+
+            <div class="card">
+                <div class="icon">💰</div>
+                <p>Total Commission</p>
+                <h2 id="totalCommission">৳0</h2>
+            </div>
+
+            <div class="card">
+                <div class="icon">📈</div>
+                <p>Commission Rate</p>
+                <h2 id="commissionRate">0%</h2>
+            </div>
+
+            <div class="card">
+                <div class="icon">🛡️</div>
+                <p>Broker Status</p>
+                <h2 id="brokerStatus">--</h2>
+            </div>
+
+        </div>
+
+        <div class="panel">
+            <h2>👤 Broker Overview</h2>
+            <div class="profile-grid">
+                <div class="info">
+                    <small>Broker Name</small>
+                    <strong id="dashName">Loading...</strong>
+                </div>
+                <div class="info">
+                    <small>Email Address</small>
+                    <strong id="dashEmail">Loading...</strong>
+                </div>
+                <div class="info">
+                    <small>Phone Number</small>
+                    <strong id="dashPhone">Loading...</strong>
+                </div>
+                <div class="info">
+                    <small>Approval Status</small>
+                    <strong id="dashStatus">Loading...</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>📈 Recent Commission Records</h2>
+            <div id="recentCommissions" class="empty">No commission records yet.</div>
+        </div>
+
+    </section>
+
+    <!-- PROFILE -->
+
+    <section id="profile" class="section">
+
+        <div class="panel">
+            <h2>👤 My Broker Profile</h2>
+
+            <div class="profile-grid">
+                <div class="info"><small>Full Name</small><strong id="profileName">--</strong></div>
+                <div class="info"><small>Email</small><strong id="profileEmail">--</strong></div>
+                <div class="info"><small>Phone</small><strong id="profilePhone">--</strong></div>
+                <div class="info"><small>Commission Rate</small><strong id="profileRate">--</strong></div>
+                <div class="info"><small>Total Commission</small><strong id="profileTotal">--</strong></div>
+                <div class="info"><small>Approval Status</small><strong id="profileStatus">--</strong></div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- PROPERTIES -->
+
+    <section id="properties" class="section">
+        <div class="panel">
+            <h2>🏘️ My Properties</h2>
+            <p class="note">Properties associated with your rental applications and leases.</p>
+            <div id="propertiesContent" class="empty">Loading...</div>
+        </div>
+    </section>
+
+    <!-- REQUESTS -->
+
+    <section id="requests" class="section">
+        <div class="panel">
+            <h2>📩 Rental Requests</h2>
+            <h3 id="requestCount">Total Requests: 0</h3>
+            <p class="note">This count comes from your broker rental application records.</p>
+            <div class="empty">Detailed request information will be connected when the Rental Application API provides broker-specific records.</div>
+        </div>
+    </section>
+
+    <!-- DEALS -->
+
+    <section id="deals" class="section">
+        <div class="panel">
+            <h2>🤝 Successful Deals</h2>
+            <h3 id="dealCount">Successful Deals: 0</h3>
+            <p class="note">Includes Active and Completed leases associated with your broker profile.</p>
+        </div>
+    </section>
+
+    <!-- COMMISSIONS -->
+
+    <section id="commissions" class="section">
+        <div class="panel">
+            <h2>💰 Commission History</h2>
+            <div id="commissionTable" class="empty">Loading commission records...</div>
+        </div>
+    </section>
+
+    <!-- BROKER REGISTRATION -->
+
+    <section id="registration" class="section">
+        <div class="panel">
+            <h2>📝 Complete Broker Profile</h2>
+            <p class="note">Your broker account needs a phone number and a broker profile before accessing the dashboard.</p>
+
+            <form id="brokerForm">
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" placeholder="Enter your phone number" required>
+                </div>
+                <button type="submit">Register Broker Profile</button>
+            </form>
+        </div>
+    </section>
+
+</main>
+
+<script>
+const API = "http://localhost:3000/api";
+
+let dashboardData = null;
+
+function getToken(){
+    return localStorage.getItem("token");
+}
+
+function showMessage(text,error=false){
+    const box=document.getElementById("message");
+    box.textContent=text;
+    box.className=error?"message error":"message";
+}
+
+function money(value){
+    return "৳"+Number(value||0).toLocaleString("en-BD");
+}
+
+function logout(){
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.href="login.html";
+}
+
+function showSection(id,link){
+    document.querySelectorAll(".section").forEach(section=>{
+        section.classList.remove("active");
+    });
+
+    document.getElementById(id).classList.add("active");
+
+    document.querySelectorAll(".sidebar a").forEach(a=>{
+        a.classList.remove("active");
+    });
+
+    if(link) link.classList.add("active");
+
+    const titles={
+        dashboard:"Broker Dashboard",
+        profile:"My Profile",
+        properties:"My Properties",
+        requests:"Rental Requests",
+        deals:"Successful Deals",
+        commissions:"Commission History",
+        registration:"Broker Registration"
+    };
+
+    document.getElementById("pageTitle").textContent=titles[id]||"Broker Dashboard";
+}
+
+async function apiRequest(url,options={}){
+    const token=getToken();
+
+    const response=await fetch(API+url,{
+        ...options,
+        headers:{
+            ...(options.headers||{}),
+            "Authorization":"Bearer "+token,
+            "Content-Type":"application/json"
+        }
+    });
+
+    const data=await response.json();
+
+    if(!response.ok){
+        const error=new Error(data.message||"Request failed");
+        error.status=response.status;
+        throw error;
+    }
+
+    return data;
+}
+
+async function loadDashboard(){
+    if(!getToken()){
+        showMessage("Please login first.",true);
+        setTimeout(()=>window.location.href="login.html",1500);
+        return;
+    }
+
+    try{
+        showMessage("Loading broker dashboard...");
+
+        const data=await apiRequest("/brokers/dashboard");
+
+        dashboardData=data;
+
+        const broker=data.broker||{};
+        const user=broker.user||{};
+        const stats=data.statistics||{};
+
+        const name=user.name||"Not available";
+        const email=user.email||"Not available";
+        const phone=broker.phone||"Not available";
+        const status=broker.status||"Unknown";
+        const rate=stats.commissionRate??broker.commissionRate??0;
+        const total=stats.totalCommission??broker.totalCommission??0;
+
+        document.getElementById("totalProperties").textContent=stats.totalProperties??0;
+        document.getElementById("totalRequests").textContent=stats.totalRequests??0;
+        document.getElementById("successfulDeals").textContent=stats.successfulDeals??0;
+        document.getElementById("totalCommission").textContent=money(total);
+        document.getElementById("commissionRate").textContent=rate+"%";
+        document.getElementById("brokerStatus").textContent=status;
+
+        document.getElementById("dashName").textContent=name;
+        document.getElementById("dashEmail").textContent=email;
+        document.getElementById("dashPhone").textContent=phone;
+        document.getElementById("dashStatus").textContent=status;
+
+        document.getElementById("profileName").textContent=name;
+        document.getElementById("profileEmail").textContent=email;
+        document.getElementById("profilePhone").textContent=phone;
+        document.getElementById("profileRate").textContent=rate+"%";
+        document.getElementById("profileTotal").textContent=money(total);
+        document.getElementById("profileStatus").textContent=status;
+
+        document.getElementById("requestCount").textContent=
+            "Total Requests: "+(stats.totalRequests??0);
+
+        document.getElementById("dealCount").textContent=
+            "Successful Deals: "+(stats.successfulDeals??0);
+
+        renderCommissions(data.commissionHistory||[]);
+        renderRecentCommissions(data.commissionHistory||[]);
+
+        document.getElementById("propertiesContent").textContent=
+            "Total unique properties: "+(stats.totalProperties??0)+
+            ". Detailed property listings are not yet returned by this API.";
+
+        showMessage("Broker dashboard loaded successfully.");
+
+    }catch(error){
+
+        if(error.status===404){
+            showMessage("Broker profile not found. Please complete your broker registration below.",true);
+            showSection("registration");
+            return;
+        }
+
+        if(error.status===401){
+            showMessage("Your login session has expired. Please login again.",true);
+            setTimeout(()=>logout(),1800);
+            return;
+        }
+
+        showMessage(error.message,true);
+    }
+}
+
+function renderCommissions(records){
+    const container=document.getElementById("commissionTable");
+
+    if(!records.length){
+        container.innerHTML='<div class="empty">No commission records available yet.</div>';
+        return;
+    }
+
+    let html=`<table>
+        <thead>
+            <tr>
+                <th>Property</th>
+                <th>Tenant</th>
+                <th>Rent</th>
+                <th>Commission</th>
+                <th>Date</th>
+            </tr>
+        </thead><tbody>`;
+
+    records.forEach(record=>{
+        const property=record.property||{};
+        const tenant=record.tenant||{};
+        const lease=record.lease||{};
+
+        const amount=record.amount??record.commissionAmount??record.totalAmount??0;
+
+        html+=`<tr>
+            <td>${escapeHTML(property.title||"Property")}</td>
+            <td>${escapeHTML(tenant.name||"Not available")}</td>
+            <td>${money(lease.monthlyRent)}</td>
+            <td>${money(amount)}</td>
+            <td>${record.commissionDate?new Date(record.commissionDate).toLocaleDateString():"--"}</td>
+        </tr>`;
+    });
+
+    html+="</tbody></table>";
+    container.innerHTML=html;
+}
+
+function renderRecentCommissions(records){
+    const container=document.getElementById("recentCommissions");
+
+    if(!records.length){
+        container.textContent="No commission records yet.";
+        return;
+    }
+
+    const recent=records.slice(0,5);
+
+    container.innerHTML=recent.map(record=>{
+        const property=record.property||{};
+        const amount=record.amount??record.commissionAmount??record.totalAmount??0;
+
+        return `<div class="info" style="margin-bottom:10px">
+            <strong>${escapeHTML(property.title||"Property")}</strong>
+            <span style="float:right">${money(amount)}</span>
+        </div>`;
+    }).join("");
+}
+
+function escapeHTML(value){
+    return String(value).replace(/[&<>"']/g,char=>({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    })[char]);
+}
+
+document.getElementById("brokerForm").addEventListener("submit",async function(event){
+    event.preventDefault();
+
+    const phone=document.getElementById("phone").value.trim();
+
+    if(!phone){
+        showMessage("Please enter your phone number.",true);
+        return;
+    }
+
+    try{
+        await apiRequest("/brokers/register",{
+            method:"POST",
+            body:JSON.stringify({phone})
+        });
+
+        showMessage("Broker profile registered successfully. Waiting for Admin approval.");
+
+        await loadDashboard();
+
+    }catch(error){
+        showMessage(error.message,true);
+    }
+});
+
+loadDashboard();
+</script>
+
+</body>
+</html>

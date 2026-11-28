@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,6 +15,7 @@
 
     <a href="dashboard.html" class="active">Dashboard</a>
     <a href="property.html">Properties</a>
+    <a href="rental-applications.html">Rental Applications</a>
     <a href="tenant.html">Tenants</a>
     <a href="lease.html">Leases</a>
     <a href="maintenance.html">Maintenance</a>
@@ -47,6 +47,8 @@
         <div class="welcome-icon">🏢</div>
     </section>
 
+    <!-- DASHBOARD STATISTICS -->
+
     <section class="dashboard-stats">
 
         <div class="dashboard-card">
@@ -77,7 +79,27 @@
             <a href="maintenance.html">View Requests →</a>
         </div>
 
+        <!-- NEW: MONTHLY RENTAL INCOME -->
+
+        <div class="dashboard-card">
+            <div class="card-icon">💰</div>
+            <p>Monthly Rental Income</p>
+            <h2 id="monthlyRentalIncome">৳0</h2>
+            <a href="payment.html">View Payments →</a>
+        </div>
+
+        <!-- NEW: ACTIVE TENANTS -->
+
+        <div class="dashboard-card">
+            <div class="card-icon">👤</div>
+            <p>Active Tenants</p>
+            <h2 id="activeTenants">0</h2>
+            <a href="tenant.html">View Tenants →</a>
+        </div>
+
     </section>
+
+    <!-- QUICK ACTIONS AND RECENT MAINTENANCE -->
 
     <section class="dashboard-lower">
 
@@ -86,9 +108,16 @@
             <p>Quickly access your main management tasks.</p>
 
             <div class="quick-actions">
+
                 <a href="property.html" class="quick-action">
                     <span>🏠</span>
                     <span>Add Property</span>
+                    <span>→</span>
+                </a>
+
+                <a href="rental-applications.html" class="quick-action">
+                    <span>📩</span>
+                    <span>Rental Applications</span>
                     <span>→</span>
                 </a>
 
@@ -115,6 +144,7 @@
                     <span>Manage Payments</span>
                     <span>→</span>
                 </a>
+
             </div>
         </div>
 

@@ -1,0 +1,806 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Landlord Dashboard | Property Ecosystem</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+.sidebar {
+    width: 250px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: #172554;
+    color: white;
+    padding: 25px 18px;
+    overflow-y: auto;
+}
+
+.sidebar h2 {
+    font-size: 21px;
+    margin-bottom: 35px;
+}
+
+.sidebar a {
+    display: block;
+    color: #dbeafe;
+    text-decoration: none;
+    padding: 13px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+}
+
+.sidebar a:hover {
+    background: #1e40af;
+}
+
+.main {
+    margin-left: 250px;
+    padding: 30px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.topbar h1 {
+    font-size: 27px;
+}
+
+.logout {
+    background: #dc2626;
+    color: white;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.welcome {
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+    padding: 28px;
+    color: white;
+    border-radius: 14px;
+    margin-bottom: 25px;
+}
+
+.welcome h2 {
+    margin-bottom: 10px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: white;
+    padding: 23px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+}
+
+.stat-card h3 {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 12px;
+}
+
+.stat-card h2 {
+    font-size: 28px;
+    color: #1e40af;
+}
+
+.section {
+    background: white;
+    padding: 24px;
+    border-radius: 13px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.section h2 {
+    font-size: 21px;
+}
+
+.refresh {
+    background: #1d4ed8;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 17px;
+}
+
+.item-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    padding: 19px;
+    background: #fff;
+}
+
+.item-card h3 {
+    margin-bottom: 12px;
+    color: #1e3a8a;
+}
+
+.item-card p {
+    margin: 9px 0;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    background: #dbeafe;
+    color: #1e40af;
+    margin-bottom: 12px;
+}
+
+.status.Signed,
+.status.Active,
+.status.Approved {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status.Rejected,
+.status.Cancelled {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.status.Pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.signature-input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    margin: 12px 0;
+    outline: none;
+}
+
+.signature-input:focus {
+    border-color: #2563eb;
+}
+
+.action-btn {
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 7px;
+    margin-top: 9px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.sign-btn {
+    background: #15803d;
+    color: white;
+}
+
+.pdf-btn {
+    background: #1d4ed8;
+    color: white;
+}
+
+.action-btn:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}
+
+.empty {
+    text-align: center;
+    padding: 30px;
+    color: #64748b;
+    background: #f8fafc;
+    border-radius: 9px;
+}
+
+.note {
+    background: #eff6ff;
+    padding: 13px;
+    border-radius: 8px;
+    color: #1e40af;
+    font-size: 13px;
+    margin-top: 15px;
+    line-height: 1.6;
+}
+
+.message {
+    margin-top: 10px;
+    font-size: 13px;
+}
+
+@media(max-width: 800px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>🏠 Property Ecosystem</h2>
+
+    <a href="#dashboard">📊 Dashboard</a>
+    <a href="#applications">📋 Rental Applications</a>
+    <a href="#leases">📄 My Leases</a>
+    <a href="#agreements">📝 Lease Agreements</a>
+    <a href="home.html">🏡 Home Page</a>
+</div>
+
+<div class="main">
+
+    <div class="topbar">
+        <h1>Landlord Dashboard</h1>
+        <button class="logout" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="welcome" id="dashboard">
+        <h2>Welcome, <span id="landlordName">Landlord</span> 👋</h2>
+        <p>Manage your rental applications, leases and agreements.</p>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <h3>Total Rental Applications</h3>
+            <h2 id="applicationCount">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Leases</h3>
+            <h2 id="leaseCount">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Agreements</h3>
+            <h2 id="agreementCount">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>Signed Agreements</h3>
+            <h2 id="signedCount">0</h2>
+        </div>
+    </div>
+
+
+    <!-- RENTAL APPLICATIONS -->
+
+    <div class="section" id="applications">
+
+        <div class="section-header">
+            <h2>📋 My Rental Applications</h2>
+            <button class="refresh" onclick="loadApplications()">↻ Refresh</button>
+        </div>
+
+        <div id="applicationsContainer" class="card-grid">
+            <p>Loading applications...</p>
+        </div>
+
+    </div>
+
+
+    <!-- MY LEASES -->
+
+    <div class="section" id="leases">
+
+        <div class="section-header">
+            <h2>📄 My Leases</h2>
+            <button class="refresh" onclick="loadLeases()">↻ Refresh</button>
+        </div>
+
+        <div id="leasesContainer" class="card-grid">
+            <p>Loading leases...</p>
+        </div>
+
+    </div>
+
+
+    <!-- AGREEMENTS -->
+
+    <div class="section" id="agreements">
+
+        <div class="section-header">
+            <h2>📝 My Lease Agreements</h2>
+            <button class="refresh" onclick="loadAgreements()">↻ Refresh Agreements</button>
+        </div>
+
+        <p style="margin-bottom:18px;color:#64748b;">
+            View, sign and download your rental agreements.
+        </p>
+
+        <div id="agreementsContainer" class="card-grid">
+            <p>Loading agreements...</p>
+        </div>
+
+        <div class="note">
+            Note: Typing your name records your acknowledgement in this project.
+            It is not a verified electronic signature or legal identity verification.
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const API = "http://localhost:3000/api";
+
+const token = localStorage.getItem("token");
+
+let currentUser = {};
+
+try {
+    currentUser = JSON.parse(localStorage.getItem("user")) || {};
+} catch(error) {
+    currentUser = {};
+}
+
+const authHeaders = {
+    "Authorization": "Bearer " + token,
+    "Content-Type": "application/json"
+};
+
+if (!token) {
+    alert("Please login first.");
+    window.location.href = "index.html";
+}
+
+if (currentUser.role && currentUser.role !== "landlord") {
+    alert("Access denied. Landlord account required.");
+    window.location.href = "index.html";
+}
+
+document.getElementById("landlordName").textContent =
+    currentUser.name || "Landlord";
+
+
+function logout() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.href = "index.html";
+}
+
+
+function formatDate(date) {
+    if (!date) return "N/A";
+
+    return new Date(date).toLocaleDateString();
+}
+
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+
+async function apiGet(endpoint) {
+    const response = await fetch(API + endpoint, {
+        headers: authHeaders
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message || "Request failed");
+    }
+
+    return data;
+}
+
+
+// ================= APPLICATIONS =================
+
+async function loadApplications() {
+
+    const container = document.getElementById("applicationsContainer");
+
+    container.innerHTML = "<p>Loading applications...</p>";
+
+    try {
+
+        const data = await apiGet("/rental-applications/landlord");
+
+        const applications = data.applications || [];
+
+        document.getElementById("applicationCount").textContent =
+            applications.length;
+
+        if (applications.length === 0) {
+            container.innerHTML =
+                '<div class="empty">No rental applications found.</div>';
+            return;
+        }
+
+        container.innerHTML = applications.map(app => {
+
+            const property = app.property || {};
+            const tenant = app.tenant || {};
+            const broker = app.broker || {};
+
+            return `
+                <div class="item-card">
+
+                    <h3>${escapeHTML(property.title || "Property")}</h3>
+
+                    <span class="status ${escapeHTML(app.status)}">
+                        ${escapeHTML(app.status || "Pending")}
+                    </span>
+
+                    <p><b>Tenant:</b> ${escapeHTML(tenant.name || "N/A")}</p>
+                    <p><b>Email:</b> ${escapeHTML(tenant.email || "N/A")}</p>
+                    <p><b>Address:</b> ${escapeHTML(property.address || "N/A")}</p>
+                    <p><b>Rent:</b> ৳${Number(property.rent || 0).toLocaleString()}</p>
+                    <p><b>Broker:</b> ${escapeHTML(broker.name || "N/A")}</p>
+                    <p><b>Applied:</b> ${formatDate(app.createdAt)}</p>
+
+                </div>
+            `;
+
+        }).join("");
+
+    } catch(error) {
+
+        container.innerHTML =
+            `<div class="empty">${escapeHTML(error.message)}</div>`;
+
+    }
+}
+
+
+// ================= LEASES =================
+
+async function loadLeases() {
+
+    const container = document.getElementById("leasesContainer");
+
+    container.innerHTML = "<p>Loading leases...</p>";
+
+    try {
+
+        const data = await apiGet("/leases/my-leases");
+
+        const leases = data.leases || [];
+
+        document.getElementById("leaseCount").textContent =
+            leases.length;
+
+        if (leases.length === 0) {
+            container.innerHTML =
+                '<div class="empty">No leases found.</div>';
+            return;
+        }
+
+        container.innerHTML = leases.map(lease => {
+
+            const property = lease.property || {};
+            const tenant = lease.tenant || {};
+
+            return `
+                <div class="item-card">
+
+                    <h3>${escapeHTML(property.title || "Property")}</h3>
+
+                    <span class="status ${escapeHTML(lease.status)}">
+                        ${escapeHTML(lease.status)}
+                    </span>
+
+                    <p><b>Tenant:</b> ${escapeHTML(tenant.name || "N/A")}</p>
+                    <p><b>Tenant Email:</b> ${escapeHTML(tenant.email || "N/A")}</p>
+                    <p><b>Address:</b> ${escapeHTML(property.address || "N/A")}</p>
+                    <p><b>Monthly Rent:</b> ৳${Number(lease.monthlyRent || 0).toLocaleString()}</p>
+                    <p><b>Start Date:</b> ${formatDate(lease.startDate)}</p>
+                    <p><b>End Date:</b> ${formatDate(lease.endDate)}</p>
+
+                </div>
+            `;
+
+        }).join("");
+
+    } catch(error) {
+
+        container.innerHTML =
+            `<div class="empty">${escapeHTML(error.message)}</div>`;
+
+    }
+}
+
+
+// ================= AGREEMENTS =================
+
+async function loadAgreements() {
+
+    const container = document.getElementById("agreementsContainer");
+
+    container.innerHTML = "<p>Loading agreements...</p>";
+
+    try {
+
+        const data = await apiGet("/agreements/my");
+
+        const agreements = data.agreements || [];
+
+        document.getElementById("agreementCount").textContent =
+            agreements.length;
+
+        document.getElementById("signedCount").textContent =
+            agreements.filter(a => a.status === "Signed").length;
+
+        if (agreements.length === 0) {
+
+            container.innerHTML =
+                '<div class="empty">📄 No Lease Agreement Found</div>';
+
+            return;
+        }
+
+        container.innerHTML = agreements.map(agreement => {
+
+            const property = agreement.property || {};
+
+            const tenant = agreement.tenant || {};
+
+            const landlordSigned = Boolean(agreement.landlordSignature);
+
+            const status = agreement.status || "Pending";
+
+            return `
+
+                <div class="item-card">
+
+                    <h3>📄 ${escapeHTML(agreement.agreementNumber)}</h3>
+
+                    <span class="status ${escapeHTML(status)}">
+                        ${escapeHTML(status)}
+                    </span>
+
+                    <p><b>Property:</b> ${escapeHTML(property.title || "N/A")}</p>
+
+                    <p><b>Address:</b> ${escapeHTML(property.address || "N/A")}</p>
+
+                    <p><b>Tenant:</b> ${escapeHTML(tenant.name || "N/A")}</p>
+
+                    <p><b>Tenant Email:</b> ${escapeHTML(tenant.email || "N/A")}</p>
+
+                    <p><b>Monthly Rent:</b> ৳${Number(agreement.monthlyRent || 0).toLocaleString()}</p>
+
+                    <p><b>Security Deposit:</b> ৳${Number(agreement.securityDeposit || 0).toLocaleString()}</p>
+
+                    <p><b>Start Date:</b> ${formatDate(agreement.startDate)}</p>
+
+                    <p><b>End Date:</b> ${formatDate(agreement.endDate)}</p>
+
+                    <hr style="margin:15px 0;border:0;border-top:1px solid #e2e8f0;">
+
+                    <p><b>Tenant Signature:</b>
+                    ${escapeHTML(agreement.tenantSignature || "Not signed yet")}</p>
+
+                    <p><b>Landlord Signature:</b>
+                    ${escapeHTML(agreement.landlordSignature || "Not signed yet")}</p>
+
+                    <input
+                        type="text"
+                        class="signature-input"
+                        id="signature-${agreement._id}"
+                        placeholder="Your Full Name (Signature)"
+                        ${landlordSigned || status === "Cancelled" ? "disabled" : ""}
+                    >
+
+                    <button
+                        class="action-btn sign-btn"
+                        onclick="signAgreement('${agreement._id}')"
+                        ${landlordSigned || status === "Cancelled" ? "disabled" : ""}
+                    >
+                        ${landlordSigned ? "✓ Already Signed" : "✍ Sign Agreement"}
+                    </button>
+
+                    <button
+                        class="action-btn pdf-btn"
+                        onclick="downloadPDF('${agreement._id}')"
+                    >
+                        ⬇ Download Agreement PDF
+                    </button>
+
+                    <div class="message" id="message-${agreement._id}"></div>
+
+                </div>
+
+            `;
+
+        }).join("");
+
+    } catch(error) {
+
+        container.innerHTML =
+            `<div class="empty">${escapeHTML(error.message)}</div>`;
+
+    }
+
+}
+
+
+// ================= SIGN AGREEMENT =================
+
+async function signAgreement(id) {
+
+    const input = document.getElementById("signature-" + id);
+
+    const message = document.getElementById("message-" + id);
+
+    const signature = input.value.trim();
+
+    if (!signature) {
+        alert("Please enter your full name.");
+        return;
+    }
+
+    if (!confirm("Are you sure you want to sign this agreement?")) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(API + "/agreements/" + id + "/sign", {
+
+            method: "PATCH",
+
+            headers: authHeaders,
+
+            body: JSON.stringify({ signature })
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Signature failed");
+        }
+
+        message.style.color = "green";
+        message.textContent = "✓ Landlord signature saved successfully!";
+
+        await loadAgreements();
+
+    } catch(error) {
+
+        message.style.color = "red";
+        message.textContent = error.message;
+
+    }
+
+}
+
+
+// ================= DOWNLOAD PDF =================
+
+async function downloadPDF(id) {
+
+    try {
+
+        const response = await fetch(
+            API + "/agreements/" + id + "/pdf",
+            {
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        if (!response.ok) {
+
+            const data = await response.json();
+
+            throw new Error(data.message || "PDF download failed");
+
+        }
+
+        const blob = await response.blob();
+
+        const url = window.URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+
+        link.download = "Lease-Agreement.pdf";
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+        window.URL.revokeObjectURL(url);
+
+    } catch(error) {
+
+        alert(error.message);
+
+    }
+
+}
+
+
+// ================= INITIALIZE =================
+
+async function initializeDashboard() {
+
+    if (!token) return;
+
+    await Promise.allSettled([
+        loadApplications(),
+        loadLeases(),
+        loadAgreements()
+    ]);
+
+}
+
+initializeDashboard();
+
+</script>
+
+</body>
+</html>

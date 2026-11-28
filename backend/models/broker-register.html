@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Broker Registration | Property System</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .broker-container {
+            max-width: 480px;
+            margin: 50px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+        }
+
+        .broker-container h1 {
+            color: #243b64;
+            text-align: center;
+        }
+
+        .broker-container p {
+            text-align: center;
+            color: #666;
+        }
+
+        .broker-container input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        .broker-container button {
+            width: 100%;
+            padding: 12px;
+            background: #243b64;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="broker-container">
+
+    <h1>Broker Registration</h1>
+    <p>Register as a Property Broker</p>
+
+    <form id="brokerForm">
+
+        <input
+            type="text"
+            id="name"
+            placeholder="Full Name"
+            required
+        >
+
+        <input
+            type="email"
+            id="email"
+            placeholder="Email Address"
+            required
+        >
+
+        <input
+            type="tel"
+            id="phone"
+            placeholder="Phone Number"
+            required
+        >
+
+        <input
+            type="password"
+            id="password"
+            placeholder="Password (Minimum 8 characters)"
+            minlength="8"
+            required
+        >
+
+        <input
+            type="password"
+            id="confirmPassword"
+            placeholder="Confirm Password"
+            required
+        >
+
+        <button type="submit">Register as Broker</button>
+
+    </form>
+
+    <p id="message"></p>
+
+    <p>
+        Already have an account?
+        <a href="index.html">Login</a>
+    </p>
+
+</div>
+
+<script>
+const brokerForm = document.getElementById("brokerForm");
+
+brokerForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+    const message = document.getElementById("message");
+
+    if (password !== confirmPassword) {
+        message.style.color = "red";
+        message.textContent = "Passwords do not match!";
+        return;
+    }
+
+    message.style.color = "blue";
+    message.textContent = "Registering...";
+
+    try {
+
+        // Register user with broker role
+        const response = await fetch(
+            "http://localhost:3000/api/auth/register",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    name,
+                    email,
+                    password,
+                    role: "broker"
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Registration failed");
+        }
+
+        // Save broker profile
+        const profileResponse = await fetch(
+            "http://localhost:3000/api/brokers/register",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${data.token}`
+                },
+                body: JSON.stringify({ phone })
+            }
+        );
+
+        const profileData = await profileResponse.json();
+
+        if (!profileResponse.ok) {
+            throw new Error(
+                profileData.message || "Broker profile creation failed"
+            );
+        }
+
+        message.style.color = "green";
+        message.textContent =
+            "Broker registration successful! Your account is pending Admin approval.";
+
+        brokerForm.reset();
+
+    } catch (error) {
+
+        console.error("Broker Registration Error:", error);
+
+        message.style.color = "red";
+        message.textContent = error.message;
+
+    }
+
+});
+</script>
+
+</body>
+</html>

@@ -11,12 +11,14 @@ const propertySchema = new mongoose.Schema({
 
     description: {
         type: String,
-        required: true
+        required: true,
+        trim: true
     },
 
     address: {
         type: String,
-        required: true
+        required: true,
+        trim: true
     },
 
     propertyType: {
@@ -43,10 +45,15 @@ const propertySchema = new mongoose.Schema({
         min: 0
     },
 
+    images: {
+        type: [String],
+        default: []
+    },
+
     status: {
         type: String,
-        enum: ["Available", "Rented"],
-        default: "Available"
+        enum: ["Pending", "Available", "Rented", "Rejected"],
+        default: "Pending"
     },
 
     landlord: {
