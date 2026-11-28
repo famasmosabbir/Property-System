@@ -1,8 +1,8 @@
 
 const propertyForm = document.getElementById("propertyForm");
 
-const API = "http://https://property-system-t0ul.onrender.com/api";
-const SERVER_URL = "http://https://property-system-t0ul.onrender.com";
+const API = "https://property-system-t0ul.onrender.com/api";
+const SERVER_URL = "https://property-system-t0ul.onrender.com";
 
 let properties = [];
 let editingPropertyId = null;

@@ -1,5 +1,5 @@
 
-const API_BASE_URL = "http://https://property-system-t0ul.onrender.com/api";
+const API_BASE_URL = "https://property-system-t0ul.onrender.com/api";
 
 // ================= GET LOCAL STORAGE DATA =================
 

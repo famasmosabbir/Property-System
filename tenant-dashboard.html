@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -688,8 +687,8 @@
 
 <script>
 
-const API = "http://https://property-system-t0ul.onrender.com/api";
-const SERVER_URL = "http://https://property-system-t0ul.onrender.com";
+const API = "https://property-system-t0ul.onrender.com/api";
+const SERVER_URL = "https://property-system-t0ul.onrender.com";
 
 const token = localStorage.getItem("token");
 const user = JSON.parse(localStorage.getItem("user") || "null");
@@ -989,9 +988,7 @@ async function loadPaymentHistory() {
         console.error(error);
         tbody.innerHTML = `<tr><td colspan="6">${error.message}</td></tr>`;
     }
-}
-
-// LOAD APPROVED BROKERS
+}// LOAD APPROVED BROKERS
 
 async function loadApprovedBrokers() {
 
@@ -1811,9 +1808,7 @@ async function downloadAgreementPDF(agreementId, button) {
         button.disabled = false;
         button.textContent = "⬇ Download Agreement PDF";
     }
-}
-
-// LOAD AVAILABLE PROPERTIES
+}// LOAD AVAILABLE PROPERTIES
 
 async function loadProperties() {
 
