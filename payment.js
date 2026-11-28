@@ -1,5 +1,5 @@
 
-const API_URL = "http://localhost:3000/api/payments";
+const API_URL = "http://https://property-system-t0ul.onrender.com/api/payments";
 
 const paymentForm = document.getElementById("paymentForm");
 const paymentTableBody = document.getElementById("paymentTableBody");

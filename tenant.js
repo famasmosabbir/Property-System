@@ -1,8 +1,8 @@
 
 const tenantForm = document.getElementById("tenantForm");
 
-const API = "http://localhost:3000/api";
-const SERVER_URL = "http://localhost:3000";
+const API = "http://https://property-system-t0ul.onrender.com/api";
+const SERVER_URL = "http://https://property-system-t0ul.onrender.com";
 
 
 // ================= TENANT MANAGEMENT =================
