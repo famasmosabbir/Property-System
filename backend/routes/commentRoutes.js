@@ -2,8 +2,10 @@
 const express = require("express");
 const router = express.Router();
 
+const mongoose = require("mongoose");
 const Comment = require("../models/Comment");
 const Lease = require("../models/Lease");
+const Property = require("../models/Property");
 
 const { protect, authorize } = require("../middleware/authMiddleware");
 
@@ -13,7 +15,7 @@ router.get("/admin/all", protect, authorize("admin"), async (req, res) => {
     try {
         const comments = await Comment.find()
             .populate("tenant", "name email")
-            .populate("property")
+            .populate("property", "title address rent status")
             .sort({ createdAt: -1 });
 
         res.status(200).json({
@@ -22,6 +24,8 @@ router.get("/admin/all", protect, authorize("admin"), async (req, res) => {
             comments
         });
     } catch (error) {
+        console.error("Admin comments error:", error);
+
         res.status(500).json({
             success: false,
             message: error.message
@@ -30,7 +34,6 @@ router.get("/admin/all", protect, authorize("admin"), async (req, res) => {
 });
 
 // ================= PUBLIC: GET ALL REVIEWS =================
-// Everyone can see reviews from all properties.
 
 router.get("/public/all", async (req, res) => {
     try {
@@ -45,33 +48,8 @@ router.get("/public/all", async (req, res) => {
             comments
         });
     } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: error.message
-        });
-    }
-});
+        console.error("Public comments error:", error);
 
-// ================= ADMIN: DELETE REVIEW =================
-
-router.delete("/:id", protect, authorize("admin"), async (req, res) => {
-    try {
-        const comment = await Comment.findById(req.params.id);
-
-        if (!comment) {
-            return res.status(404).json({
-                success: false,
-                message: "Review not found."
-            });
-        }
-
-        await comment.deleteOne();
-
-        res.status(200).json({
-            success: true,
-            message: "Review deleted successfully."
-        });
-    } catch (error) {
         res.status(500).json({
             success: false,
             message: error.message
@@ -83,21 +61,33 @@ router.delete("/:id", protect, authorize("admin"), async (req, res) => {
 
 router.get("/:propertyId", async (req, res) => {
     try {
+        const { propertyId } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(propertyId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid property ID"
+            });
+        }
+
         const comments = await Comment.find({
-            property: req.params.propertyId
+            property: propertyId
         })
             .populate("tenant", "name")
             .sort({ createdAt: -1 });
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             count: comments.length,
             comments
         });
     } catch (error) {
-        res.status(500).json({
+        console.error("Property comments error:", error);
+
+        return res.status(500).json({
             success: false,
-            message: error.message
+            message: "Failed to load property reviews",
+            error: error.message
         });
     }
 });
@@ -108,26 +98,49 @@ router.post("/", protect, authorize("tenant"), async (req, res) => {
     try {
         const { propertyId, comment } = req.body;
 
-        if (!propertyId || !comment || !comment.trim()) {
+        if (!propertyId || !mongoose.Types.ObjectId.isValid(propertyId)) {
             return res.status(400).json({
-                message: "Property and comment are required."
+                success: false,
+                message: "A valid property is required."
             });
         }
 
-        if (comment.trim().length > 1000) {
+        if (typeof comment !== "string" || !comment.trim()) {
             return res.status(400).json({
+                success: false,
+                message: "Please write a comment first."
+            });
+        }
+
+        const cleanComment = comment.trim();
+
+        if (cleanComment.length > 1000) {
+            return res.status(400).json({
+                success: false,
                 message: "Comment cannot exceed 1000 characters."
             });
         }
 
+        const property = await Property.findById(propertyId);
+
+        if (!property) {
+            return res.status(404).json({
+                success: false,
+                message: "Property not found."
+            });
+        }
+
+        // Only a tenant with an Active or Completed lease
+        // for this property can post a review.
         const lease = await Lease.findOne({
             property: propertyId,
             tenant: req.user._id,
             status: { $in: ["Active", "Completed"] }
-        });
+        }).sort({ createdAt: -1 });
 
         if (!lease) {
             return res.status(403).json({
+                success: false,
                 message: "You can review only a property you have leased."
             });
         }
@@ -136,18 +149,60 @@ router.post("/", protect, authorize("tenant"), async (req, res) => {
             property: propertyId,
             tenant: req.user._id,
             lease: lease._id,
-            comment: comment.trim()
+            comment: cleanComment
         });
 
         await newComment.populate("tenant", "name");
 
-        res.status(201).json({
+        return res.status(201).json({
             success: true,
             message: "Review shared successfully!",
             comment: newComment
         });
+
     } catch (error) {
-        res.status(500).json({
+        console.error("Comment submission error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to submit review.",
+            error: error.message
+        });
+    }
+});
+
+// ================= ADMIN: DELETE REVIEW =================
+
+router.delete("/:id", protect, authorize("admin"), async (req, res) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid review ID."
+            });
+        }
+
+        const comment = await Comment.findById(req.params.id);
+
+        if (!comment) {
+            return res.status(404).json({
+                success: false,
+                message: "Review not found."
+            });
+        }
+
+        await comment.deleteOne();
+
+        return res.status(200).json({
+            success: true,
+            message: "Review deleted successfully."
+        });
+
+    } catch (error) {
+        console.error("Delete review error:", error);
+
+        return res.status(500).json({
+            success: false,
             message: error.message
         });
     }
