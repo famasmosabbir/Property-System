@@ -2,16 +2,44 @@
 const express = require("express");
 const router = express.Router();
 
+const mongoose = require("mongoose");
 const Agreement = require("../models/Agreement");
 const Lease = require("../models/Lease");
 const { protect, authorize } = require("../middleware/authMiddleware");
 const PDFDocument = require("pdfkit");
 
-// ================= GENERATE AGREEMENT NUMBER =================
+// ================= HELPER FUNCTIONS =================
 
 function generateAgreementNumber() {
     return "AGR-" + Date.now() + "-" +
         Math.floor(1000 + Math.random() * 9000);
+}
+
+function formatDate(date) {
+    if (!date) return "N/A";
+
+    return new Date(date).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+    });
+}
+
+function isValidId(id) {
+    return mongoose.Types.ObjectId.isValid(id);
+}
+
+function canAccessAgreement(agreement, user) {
+    if (user.role === "admin") return true;
+
+    const userId = user._id.toString();
+
+    return (
+        agreement.tenant?._id?.toString() === userId ||
+        agreement.landlord?._id?.toString() === userId ||
+        agreement.tenant?.toString() === userId ||
+        agreement.landlord?.toString() === userId
+    );
 }
 
 
@@ -23,7 +51,15 @@ router.post(
     authorize("admin", "landlord"),
     async (req, res) => {
         try {
-            const lease = await Lease.findById(req.params.leaseId)
+            const { leaseId } = req.params;
+
+            if (!isValidId(leaseId)) {
+                return res.status(400).json({
+                    message: "Invalid lease ID"
+                });
+            }
+
+            const lease = await Lease.findById(leaseId)
                 .populate("property")
                 .populate("tenant", "name email")
                 .populate("landlord", "name email");
@@ -49,6 +85,13 @@ router.post(
                 });
             }
 
+            if (!lease.property || !lease.tenant || !lease.landlord) {
+                return res.status(400).json({
+                    message: "Lease information is incomplete"
+                });
+            }
+
+            // Check existing agreement
             let agreement = await Agreement.findOne({
                 lease: lease._id
             });
@@ -130,6 +173,12 @@ router.get("/my", protect, async (req, res) => {
 
 router.get("/:id", protect, async (req, res) => {
     try {
+        if (!isValidId(req.params.id)) {
+            return res.status(400).json({
+                message: "Invalid agreement ID"
+            });
+        }
+
         const agreement = await Agreement.findById(req.params.id)
             .populate("property")
             .populate("tenant", "name email")
@@ -142,13 +191,7 @@ router.get("/:id", protect, async (req, res) => {
             });
         }
 
-        const userId = req.user._id.toString();
-
-        if (
-            req.user.role !== "admin" &&
-            agreement.tenant._id.toString() !== userId &&
-            agreement.landlord._id.toString() !== userId
-        ) {
+        if (!canAccessAgreement(agreement, req.user)) {
             return res.status(403).json({
                 message: "You cannot access this agreement"
             });
@@ -170,6 +213,12 @@ router.get("/:id", protect, async (req, res) => {
 
 router.get("/:id/pdf", protect, async (req, res) => {
     try {
+        if (!isValidId(req.params.id)) {
+            return res.status(400).json({
+                message: "Invalid agreement ID"
+            });
+        }
+
         const agreement = await Agreement.findById(req.params.id)
             .populate("property")
             .populate("tenant", "name email")
@@ -181,22 +230,11 @@ router.get("/:id/pdf", protect, async (req, res) => {
             });
         }
 
-        const userId = req.user._id.toString();
-
-        if (
-            req.user.role !== "admin" &&
-            agreement.tenant._id.toString() !== userId &&
-            agreement.landlord._id.toString() !== userId
-        ) {
+        if (!canAccessAgreement(agreement, req.user)) {
             return res.status(403).json({
                 message: "You cannot download this agreement"
             });
         }
-
-        // CHECK SIGNATURE DATA
-
-        console.log("PDF Tenant Signature:", agreement.tenantSignature);
-        console.log("PDF Landlord Signature:", agreement.landlordSignature);
 
         res.setHeader("Content-Type", "application/pdf");
 
@@ -206,125 +244,143 @@ router.get("/:id/pdf", protect, async (req, res) => {
         );
 
         const doc = new PDFDocument({
-            margin: 50,
-            size: "A4"
+            size: "A4",
+            margins: {
+                top: 50,
+                bottom: 50,
+                left: 50,
+                right: 50
+            },
+            bufferPages: true
         });
 
         doc.pipe(res);
 
         // ================= PAGE 1 =================
 
-        doc.fontSize(22)
-            .font("Helvetica-Bold")
+        doc.font("Helvetica-Bold")
+            .fontSize(22)
             .text("LEASE AGREEMENT", {
-                align: "center"
-            });
-
-        doc.moveDown();
-
-        doc.fontSize(12)
-            .font("Helvetica")
-            .text(`Agreement Number: ${agreement.agreementNumber}`)
-            .text(`Created Date: ${new Date(agreement.createdAt).toLocaleDateString()}`)
-            .text(`Agreement Status: ${agreement.status}`);
-
-        doc.moveDown();
-
-        // PARTIES
-
-        doc.fontSize(16)
-            .font("Helvetica-Bold")
-            .text("1. PARTIES");
-
-        doc.moveDown(0.5);
-
-        doc.fontSize(12)
-            .font("Helvetica")
-            .text(`Tenant: ${agreement.tenant?.name || "N/A"}`)
-            .text(`Tenant Email: ${agreement.tenant?.email || "N/A"}`)
-            .text(`Landlord: ${agreement.landlord?.name || "N/A"}`)
-            .text(`Landlord Email: ${agreement.landlord?.email || "N/A"}`);
-
-        doc.moveDown();
-
-        // PROPERTY DETAILS
-
-        doc.fontSize(16)
-            .font("Helvetica-Bold")
-            .text("2. PROPERTY DETAILS");
-
-        doc.moveDown(0.5);
-
-        doc.fontSize(12)
-            .font("Helvetica")
-            .text(`Property: ${agreement.property?.title || "N/A"}`)
-            .text(`Address: ${agreement.property?.address || "N/A"}`);
-
-        doc.moveDown();
-
-        // RENT DETAILS
-
-        doc.fontSize(16)
-            .font("Helvetica-Bold")
-            .text("3. RENT AND LEASE PERIOD");
-
-        doc.moveDown(0.5);
-
-        doc.fontSize(12)
-            .font("Helvetica")
-            .text(`Monthly Rent: BDT ${Number(agreement.monthlyRent).toLocaleString()}`)
-            .text(`Security Deposit: BDT ${Number(agreement.securityDeposit || 0).toLocaleString()}`)
-            .text(`Start Date: ${new Date(agreement.startDate).toLocaleDateString()}`)
-            .text(`End Date: ${new Date(agreement.endDate).toLocaleDateString()}`);
-
-        doc.moveDown();
-
-        // TERMS AND CONDITIONS
-
-        doc.fontSize(16)
-            .font("Helvetica-Bold")
-            .text("4. TERMS AND CONDITIONS");
-
-        doc.moveDown(0.5);
-
-        (agreement.termsAndConditions || []).forEach((term, index) => {
-            doc.fontSize(11)
-                .font("Helvetica")
-                .text(`${index + 1}. ${term}`, {
-                    width: 490,
-                    lineGap: 3
-                });
-
-            doc.moveDown(0.3);
-        });
-
-        // ================= PAGE 2 - SIGNATURES =================
-
-        doc.addPage();
-
-        doc.fontSize(22)
-            .font("Helvetica-Bold")
-            .text("AGREEMENT SIGNATURES", {
                 align: "center"
             });
 
         doc.moveDown(1);
 
-        doc.fontSize(12)
-            .font("Helvetica")
-            .text(`Agreement Number: ${agreement.agreementNumber}`)
-            .text(`Agreement Status: ${agreement.status}`);
+        doc.font("Helvetica")
+            .fontSize(11)
+            .text("Agreement Number: " + agreement.agreementNumber)
+            .text("Created Date: " + formatDate(agreement.createdAt))
+            .text("Agreement Status: " + agreement.status);
 
-        doc.moveDown(3);
+        doc.moveDown(1.5);
+
+        // PARTIES
+
+        doc.font("Helvetica-Bold")
+            .fontSize(15)
+            .text("1. PARTIES");
+
+        doc.moveDown(0.5);
+
+        doc.font("Helvetica")
+            .fontSize(11)
+            .text("Tenant: " + (agreement.tenant?.name || "N/A"))
+            .text("Tenant Email: " + (agreement.tenant?.email || "N/A"))
+            .text("Landlord: " + (agreement.landlord?.name || "N/A"))
+            .text("Landlord Email: " + (agreement.landlord?.email || "N/A"));
+
+        doc.moveDown(1.2);
+
+        // PROPERTY DETAILS
+
+        doc.font("Helvetica-Bold")
+            .fontSize(15)
+            .text("2. PROPERTY DETAILS");
+
+        doc.moveDown(0.5);
+
+        doc.font("Helvetica")
+            .fontSize(11)
+            .text("Property: " + (agreement.property?.title || "N/A"))
+            .text("Address: " + (agreement.property?.address || "N/A"));
+
+        doc.moveDown(1.2);
+
+        // RENT DETAILS
+
+        doc.font("Helvetica-Bold")
+            .fontSize(15)
+            .text("3. RENT AND LEASE PERIOD");
+
+        doc.moveDown(0.5);
+
+        doc.font("Helvetica")
+            .fontSize(11)
+            .text(
+                "Monthly Rent: BDT " +
+                Number(agreement.monthlyRent || 0).toLocaleString()
+            )
+            .text(
+                "Security Deposit: BDT " +
+                Number(agreement.securityDeposit || 0).toLocaleString()
+            )
+            .text("Start Date: " + formatDate(agreement.startDate))
+            .text("End Date: " + formatDate(agreement.endDate));
+
+        doc.moveDown(1.2);
+
+        // TERMS AND CONDITIONS
+
+        doc.font("Helvetica-Bold")
+            .fontSize(15)
+            .text("4. TERMS AND CONDITIONS");
+
+        doc.moveDown(0.5);
+
+        const terms = agreement.termsAndConditions || [];
+
+        if (terms.length === 0) {
+            doc.font("Helvetica")
+                .fontSize(11)
+                .text("No additional terms provided.");
+        } else {
+            terms.forEach((term, index) => {
+                doc.font("Helvetica")
+                    .fontSize(11)
+                    .text(`${index + 1}. ${term}`, {
+                        width: 490,
+                        lineGap: 3
+                    });
+
+                doc.moveDown(0.3);
+            });
+        }
+
+        // ================= SIGNATURE PAGE =================
+
+        doc.addPage();
+
+        doc.font("Helvetica-Bold")
+            .fontSize(22)
+            .text("AGREEMENT SIGNATURES", {
+                align: "center"
+            });
+
+        doc.moveDown(1.5);
+
+        doc.font("Helvetica")
+            .fontSize(11)
+            .text("Agreement Number: " + agreement.agreementNumber)
+            .text("Agreement Status: " + agreement.status);
 
         // TENANT SIGNATURE
 
-        doc.fontSize(14)
-            .font("Helvetica-Bold")
+        doc.font("Helvetica-Bold")
+            .fontSize(14)
             .text("TENANT SIGNATURE", 50, 200);
 
-        doc.fontSize(18)
-            .font("Helvetica")
+        doc.font("Helvetica")
+            .fontSize(16)
             .fillColor("black")
             .text(
                 agreement.tenantSignature || "Not signed yet",
@@ -339,17 +395,18 @@ router.get("/:id/pdf", protect, async (req, res) => {
             .lineTo(250, 290)
             .stroke();
 
-        doc.fontSize(11)
+        doc.font("Helvetica")
+            .fontSize(10)
             .text("Tenant Acknowledgement", 50, 305);
 
         // LANDLORD SIGNATURE
 
-        doc.fontSize(14)
-            .font("Helvetica-Bold")
+        doc.font("Helvetica-Bold")
+            .fontSize(14)
             .text("LANDLORD SIGNATURE", 320, 200);
 
-        doc.fontSize(18)
-            .font("Helvetica")
+        doc.font("Helvetica")
+            .fontSize(16)
             .fillColor("black")
             .text(
                 agreement.landlordSignature || "Not signed yet",
@@ -364,37 +421,39 @@ router.get("/:id/pdf", protect, async (req, res) => {
             .lineTo(520, 290)
             .stroke();
 
-        doc.fontSize(11)
+        doc.font("Helvetica")
+            .fontSize(10)
             .text("Landlord Acknowledgement", 320, 305);
 
         // SIGNED DATE
 
         if (agreement.signedAt) {
-            doc.fontSize(12)
-                .font("Helvetica-Bold")
+            doc.font("Helvetica-Bold")
+                .fontSize(12)
                 .text(
-                    `Agreement Signed Date: ${new Date(agreement.signedAt).toLocaleDateString()}`,
+                    "Agreement Signed Date: " +
+                    formatDate(agreement.signedAt),
                     50,
                     380
                 );
         }
 
-        // STATUS
+        // FINAL STATUS
 
-        doc.fontSize(12)
-            .font("Helvetica-Bold")
+        doc.font("Helvetica-Bold")
+            .fontSize(12)
             .text(
-                `Final Status: ${agreement.status}`,
+                "Final Status: " + agreement.status,
                 50,
                 430
             );
 
         // FOOTER
 
-        doc.fontSize(9)
-            .font("Helvetica")
+        doc.font("Helvetica")
+            .fontSize(9)
             .text(
-                "This document is generated by the Property Leasing & Maintenance Ecosystem.",
+                "Generated by Property Leasing & Maintenance Ecosystem.",
                 50,
                 750,
                 {
@@ -425,6 +484,12 @@ router.patch(
     authorize("tenant", "landlord"),
     async (req, res) => {
         try {
+            if (!isValidId(req.params.id)) {
+                return res.status(400).json({
+                    message: "Invalid agreement ID"
+                });
+            }
+
             const { signature } = req.body;
 
             if (
@@ -491,6 +556,7 @@ router.patch(
                 agreement.landlordSignature = signature.trim();
             }
 
+            // Both parties must sign
             if (
                 agreement.tenantSignature &&
                 agreement.landlordSignature
